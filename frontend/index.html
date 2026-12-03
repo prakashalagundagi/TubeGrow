@@ -1526,10 +1526,34 @@ document.querySelectorAll(".feature-card").forEach((featureCard) => {
   });
 });
 
-function getVideoId(url) {
-  if (!url) return null;
-  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
-  return match ? match[1] : null;
+function getVideoId(value) {
+  try {
+    const url = new URL(String(value || "").trim());
+
+    if (!["https:", "http:"].includes(url.protocol)) {
+      return null;
+    }
+
+    const host = url.hostname.toLowerCase();
+    let id = null;
+
+    if (host === "youtu.be") {
+      id = url.pathname.split("/")[1];
+    } else if (
+      ["youtube.com", "www.youtube.com", "m.youtube.com"].includes(host)
+    ) {
+      if (url.pathname === "/watch") {
+        id = url.searchParams.get("v");
+      } else if (/^\/(shorts|embed|live)\//.test(url.pathname)) {
+        id = url.pathname.split("/")[2];
+      }
+    }
+
+    return /^[A-Za-z0-9_-]{11}$/.test(id || "") ? id : null;
+
+  } catch {
+    return null;
+  }
 }
 
 function normalizeText(text = "") {
