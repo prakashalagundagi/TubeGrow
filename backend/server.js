@@ -53,7 +53,7 @@ function sendJson(response, status, payload) {
 
 
 // ==========================================
-// UPDATED YOUTUBE URL VALIDATION
+// YOUTUBE URL VALIDATION
 // ==========================================
 
 function getVideoId(value) {
@@ -210,17 +210,25 @@ async function fetchAllComments(videoId, query) {
   } while (pageToken && pageCount < maxPages);
 
 
-  // Remove duplicate comments
+  // ==========================================
+  // OPTIMIZED DUPLICATE COMMENT REMOVAL
+  // ==========================================
 
-  return comments.filter((comment, index, list) => (
+  const uniqueComments = new Map();
 
-    list.findIndex(
-      (item) =>
-        item.text === comment.text &&
-        item.authorName === comment.authorName
-    ) === index
+  for (const comment of comments) {
 
-  ));
+    const key = JSON.stringify([
+      comment.authorName,
+      comment.text
+    ]);
+
+    if (!uniqueComments.has(key)) {
+      uniqueComments.set(key, comment);
+    }
+  }
+
+  return Array.from(uniqueComments.values());
 }
 
 
