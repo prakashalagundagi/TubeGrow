@@ -1,41 +1,59 @@
-# 🚀 TubeGrow - YouTube Creator Growth Tool
+<div align="center">
 
-> Build Better Content. Understand Your Audience. Grow Smarter.
+# 🚀 TubeGrow
 
-TubeGrow is a web application designed to help YouTube creators optimize their content, analyze video performance, understand audience feedback, and discover growth opportunities.
+### YouTube Creator Growth & Analytics Platform
 
----
+**Build Better Content. Understand Your Audience. Grow Smarter.**
 
-## ✨ Features
+![Version](https://img.shields.io/badge/Version-2.0-blue)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow)
+![Node.js](https://img.shields.io/badge/Node.js-Backend-green)
+![YouTube API](https://img.shields.io/badge/YouTube-Data_API-red)
+![License](https://img.shields.io/badge/License-MIT-purple)
 
-- **SEO Generator** — Generate optimized titles, descriptions, tags, and thumbnail text.
-- **Video Analysis** — Analyze YouTube video performance metrics.
-- **Comment Sentiment Analysis** — Understand audience feedback.
-- **Audience Insights** — Discover audience sentiment and engagement patterns.
-- **Creator Dashboard** — Access video analytics through a modern interface.
-- **Keyword Analysis** — Identify frequently used keywords in audience comments.
-- **Dark and Light Mode** — Switch between personalized themes.
+</div>
 
 ---
 
-## 🎨 Enhanced Creator Dashboard
+## 📖 About TubeGrow
 
-The redesigned TubeGrow dashboard introduces a modern, responsive, and user-friendly analytics experience.
+TubeGrow is a creator-focused web application designed to help
+YouTube creators understand video performance, analyze audience
+feedback, discover frequently mentioned keywords and make
+data-driven content decisions.
 
-### Dashboard Features
+---
 
-- Premium modern light theme
-- Dark mode with saved preferences
+## ✨ Core Features
+
+| Feature | Description |
+|---------|-------------|
+| 🎯 SEO Generator | Content optimization tools |
+| 📊 Video Analytics | Analyze video performance metrics |
+| 💬 Sentiment Analysis | Understand audience feedback |
+| 📈 Audience Score | Measure overall comment sentiment |
+| 🔑 Keyword Analysis | Discover frequently mentioned words |
+| 🔍 Comment Search | Search and filter audience comments |
+| 🌙 Dark Mode | Personalized dashboard appearance |
+| 📱 Responsive Design | Desktop and mobile compatibility |
+
+---
+
+## 🎨 Modern Creator Dashboard
+
+- Premium light-theme interface
+- Dark mode with persistent preferences
 - Responsive sidebar navigation
-- Mobile, tablet, and desktop compatibility
-- YouTube URL and video ID validation
 - Video thumbnail preview
 - Channel and video information
+- YouTube URL validation
 - Animated analytics progress bars
+- Interactive sentiment filters
 - Real-time comment search
-- Sentiment-based comment filtering
 - Loading animations
 - Toast notifications
+- Responsive layouts
 - Improved error handling
 
 ---
@@ -44,12 +62,11 @@ The redesigned TubeGrow dashboard introduces a modern, responsive, and user-frie
 
 | Metric | Description |
 |--------|-------------|
-| 👁️ Total Views | Number of video views |
-| 👍 Total Likes | Number of video likes |
-| 💬 Total Comments | Number of video comments |
-| 📈 Engagement Rate | Likes and comments relative to views |
-| 🎯 Audience Score | Overall sentiment score of sampled comments |
-| 🔑 Keywords | Frequently used words in sampled comments |
+| Total Views | Number of video views |
+| Total Likes | Number of video likes |
+| Total Comments | Number of video comments |
+| Engagement Rate | Likes and comments relative to views |
+| Audience Score | Overall sentiment of sampled comments |
 
 ### Engagement Rate Formula
 
@@ -57,40 +74,132 @@ The redesigned TubeGrow dashboard introduces a modern, responsive, and user-frie
 Engagement Rate = ((Likes + Comments) / Views) × 100
 ```
 
-### Audience Sentiment
+---
 
-TubeGrow classifies audience comments into three categories:
+## 🧠 Advanced Sentiment Analysis V2.0
 
-| Sentiment | Description |
-|-----------|-------------|
-| 🟢 Positive | Appreciation and positive feedback |
-| 🔴 Negative | Criticism and negative feedback |
-| ⚪ Neutral | General or neutral feedback |
+TubeGrow uses lightweight, rule-based natural language
+processing techniques to classify audience comments.
 
-Sentiment classification uses lightweight, rule-based text analysis.
+### Sentiment Analysis Capabilities
+
+- Expanded positive and negative vocabulary
+- Text normalization
+- Context-aware negation detection
+- Sentiment intensity detection
+- Emoji-based sentiment analysis
+- Positive, negative and neutral classification
+- Audience sentiment percentages
+- Overall audience sentiment score
+- Audience mood classification
+
+### Classification Examples
+
+| Comment | Sentiment |
+|---------|-----------|
+| Amazing video! 🔥 | 🟢 Positive |
+| Really helpful content | 🟢 Positive |
+| This is not good | 🔴 Negative |
+| Very boring video | 🔴 Negative |
+| Uploaded yesterday | ⚪ Neutral |
+| Not bad at all | 🟢 Positive |
+
+### Audience Score Formula
+
+```text
+Audience Score =
+((Positive + Neutral × 0.5) / Total Comments) × 100
+```
+
+### Audience Mood Classification
+
+| Score | Audience Mood |
+|-------|---------------|
+| 80–100 | Excellent |
+| 60–79 | Positive |
+| 40–59 | Mixed |
+| 20–39 | Negative |
+| 0–19 | Very Negative |
 
 ---
 
-## 🛠️ Tech Stack
+## 🔑 Keyword Intelligence
+
+TubeGrow extracts frequently mentioned keywords from
+sampled audience comments.
+
+### Keyword Processing
+
+1. Normalize comment text.
+2. Convert text to lowercase.
+3. Extract individual words.
+4. Remove common stop words.
+5. Calculate keyword frequencies.
+6. Sort keywords by frequency.
+7. Display frequently mentioned keywords.
+
+These insights can help creators identify audience interests,
+common feedback and potential content ideas.
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TD
+    A[YouTube Creator] --> B[TubeGrow Frontend]
+    B --> C[Backend API]
+    C --> D[YouTube Data API V3]
+    D --> C
+    C --> B
+    B --> E[Video Analytics]
+    B --> F[Sentiment Analysis]
+    B --> G[Keyword Analysis]
+    E --> H[Creator Dashboard]
+    F --> H
+    G --> H
+```
+
+---
+
+## 🔄 Application Workflow
+
+```mermaid
+flowchart LR
+    A[Enter Video URL] --> B[Validate URL]
+    B --> C[Fetch Video Data]
+    C --> D[Process Comments]
+    D --> E[Generate Analytics]
+    E --> F[Display Dashboard]
+```
+
+---
+
+## 🛠️ Technology Stack
 
 ### Frontend
 
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+
 - HTML5
 - CSS3
-- JavaScript
+- Vanilla JavaScript
 - CSS Grid and Flexbox
 - Google Fonts
 - Responsive Web Design
-- Dark and Light Mode
 
 ### Backend
 
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+
 - Node.js
 - REST API
-- Environment Variables
 - Server-side API Proxy
+- Environment Variables
 
-### External APIs
+### External Services
 
 - YouTube Data API V3
 
@@ -100,67 +209,7 @@ Sentiment classification uses lightweight, rule-based text analysis.
 - Git
 - GitHub
 - npm
-
----
-
-## ⚙️ Getting Started
-
-### Prerequisites
-
-- Node.js (v16 or above)
-- npm
-- Git
-- YouTube Data API Key
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/prakashalagundagi/TubeGrow.git
-
-cd TubeGrow
-```
-
-### 2. Configure Environment Variables
-
-Copy `backend/.env.example` to `backend/.env` and configure the required environment variables.
-
-```env
-YOUTUBE_API_KEY=your_youtube_api_key
-PORT=5000
-FRONTEND_URL=http://localhost:3000
-```
-
-Never expose your API key in frontend source code or commit your `.env` file to GitHub.
-
-### 3. Start the Backend
-
-```bash
-cd backend
-
-npm install
-
-npm start
-```
-
-### 4. Start the Frontend
-
-Open another terminal from the project root.
-
-```bash
-cd frontend
-
-npm install
-
-npm start
-```
-
-### 5. Open the Application
-
-```text
-http://localhost:3000
-```
-
-Ensure the frontend API configuration matches the running backend endpoint.
+- Docker
 
 ---
 
@@ -185,61 +234,212 @@ TubeGrow/
 
 ---
 
-## 🔄 How It Works
+## ⚙️ Installation and Setup
 
-1. Enter a valid YouTube video URL.
-2. The frontend sends a request to the backend.
-3. The backend retrieves available video data using the YouTube Data API.
-4. Video statistics are displayed on the dashboard.
-5. Audience comments are analyzed.
-6. Sentiment percentages and keywords are generated.
-7. Creators can search and filter audience feedback.
+### Prerequisites
+
+- Node.js v16 or above
+- npm
+- Git
+- YouTube Data API Key
+
+### Step 1: Clone Repository
+
+```bash
+git clone https://github.com/prakashalagundagi/TubeGrow.git
+
+cd TubeGrow
+```
+
+### Step 2: Configure Environment Variables
+
+Create or update `backend/.env`.
+
+```env
+YOUTUBE_API_KEY=your_youtube_api_key
+PORT=5000
+FRONTEND_URL=http://localhost:3000
+```
+
+### Step 3: Start Backend
+
+```bash
+cd backend
+npm install
+npm start
+```
+
+### Step 4: Start Frontend
+
+Open another terminal from the project root.
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+### Step 5: Open Application
+
+```text
+http://localhost:3000
+```
+
+Ensure the frontend API endpoint matches the running backend.
 
 ---
 
-## 🔐 API Security
+## 🔐 Security and Privacy
 
-- YouTube API keys are stored server-side.
-- Sensitive configuration is managed using environment variables.
-- API requests are handled through the backend.
-- User input is validated before processing.
-- Audience comments are rendered as text.
+TubeGrow follows basic secure development practices:
+
+- Server-side API key management
+- Environment-based configuration
+- No YouTube API keys exposed in frontend code
+- YouTube URL validation
+- Safe rendering of audience comments
+- Backend request error handling
+- Sensitive environment files excluded from version control
+
+Never commit your `.env` file or private API credentials.
+
+---
+
+## ⚡ Performance and Optimization
+
+- Lightweight frontend architecture
+- Efficient keyword frequency calculation
+- Set-based sentiment word lookup
+- Responsive CSS layouts
+- Dependency-free sentiment processing
+- Efficient DOM updates
+- No additional paid AI API required for sentiment analysis
+
+---
+
+## ⚠️ Current Limitations
+
+- Sentiment analysis is primarily English-focused.
+- Sarcasm and complex emotional expressions may be misclassified.
+- Keyword results depend on the available comment sample.
+- YouTube API quotas may limit requests.
+- Some video statistics may be unavailable.
+- Audience scores represent sampled comments, not every viewer.
+- Keyword frequency does not represent platform-wide trends.
+
+---
+
+## 🗺️ Development Roadmap
+
+### Version 2.0 — Analytics Upgrade
+
+- [x] Modern dashboard design
+- [x] Dark and light mode
+- [x] Video performance cards
+- [x] Advanced sentiment detection
+- [x] Emoji sentiment analysis
+- [x] Audience sentiment score
+- [x] Comment search and filtering
+- [x] Keyword frequency analysis
+- [x] Responsive frontend layout
+
+### Version 3.0 — Planned AI Features
+
+- [ ] AI-powered SEO recommendations
+- [ ] Multilingual sentiment analysis
+- [ ] AI content idea generator
+- [ ] Competitor channel analysis
+- [ ] YouTube trending topic discovery
+- [ ] AI thumbnail recommendations
+- [ ] Smart hashtag generator
+- [ ] Personalized creator recommendations
+
+### Version 4.0 — Planned Creator Workspace
+
+- [ ] User authentication
+- [ ] Personal analytics history
+- [ ] Saved video reports
+- [ ] PDF and CSV report export
+- [ ] Channel performance tracking
+- [ ] Scheduled analytics reports
+- [ ] Creator productivity tools
+- [ ] Premium subscription system
+
+---
+
+## 📦 Version History
+
+| Version | Description |
+|---------|-------------|
+| v1.0 | Initial creator growth platform |
+| v1.1 | Server-side YouTube API integration |
+| v2.0 | Redesigned dashboard and advanced sentiment analytics |
+| v3.0 | Planned AI-powered creator intelligence |
+| v4.0 | Planned personalized creator workspace |
 
 ---
 
 ## 🤝 Contributing
 
-Contributions, suggestions, and bug reports are welcome.
+Contributions, feature suggestions and bug reports are welcome.
 
 ```bash
+# Create a new feature branch
 git checkout -b feature/new-feature
+
+# Stage changes
+git add .
+
+# Commit changes
+git commit -m "feat: add new feature"
+
+# Push feature branch
+git push origin feature/new-feature
 ```
 
-Make your improvements and submit a pull request.
+Submit a pull request after testing your changes.
+
+---
+
+## 🐛 Report Issues
+
+Found a bug or have a feature suggestion?
+
+[Create an Issue](https://github.com/prakashalagundagi/TubeGrow/issues)
 
 ---
 
 ## 👨‍💻 Developer
 
-**Prakash Alagundagi**
+### Prakash Alagundagi
 
-- GitHub: [prakashalagundagi](https://github.com/prakashalagundagi)
-- Portfolio: [Visit Portfolio](https://prakashalagundagi.github.io/My-Website-/)
+Computer Science and Engineering Student | Developer
+
+[![GitHub](https://img.shields.io/badge/GitHub-Profile-black?style=for-the-badge&logo=github)](https://github.com/prakashalagundagi)
+
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit_Website-blue?style=for-the-badge)](https://prakashalagundagi.github.io/My-Website-/)
 
 ---
 
 ## 📄 License
 
-MIT License
+This project is distributed under the MIT License.
 
 ---
 
 <div align="center">
 
-### ⭐ Star this repository if you find TubeGrow useful!
+## ⭐ Support TubeGrow
 
-**Build. Analyze. Grow.**
+If you find this project useful, consider giving the repository a star.
 
-Made with ❤️ for YouTube Creators.
+![Stars](https://img.shields.io/github/stars/prakashalagundagi/TubeGrow?style=social)
+![Forks](https://img.shields.io/github/forks/prakashalagundagi/TubeGrow?style=social)
+
+### Build. Analyze. Grow.
+
+**Made with ❤️ for YouTube Creators**
+
+Copyright © 2026 TubeGrow
 
 </div>
