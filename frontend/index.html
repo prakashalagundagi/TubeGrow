@@ -1,754 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>TubeGrow | Creator Analytics</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<style>
-
-:root {
-    --primary: #6366f1;
-    --secondary: #8b5cf6;
-    --background: #f6f7fb;
-    --surface: #ffffff;
-    --text: #172033;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --positive: #16a34a;
-    --negative: #dc2626;
-    --neutral: #64748b;
-}
-
-body.dark {
-    --background: #0f172a;
-    --surface: #1e293b;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --border: #334155;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: 'Inter', sans-serif;
-    background: var(--background);
-    color: var(--text);
-    transition: background .3s, color .3s;
-}
-
-button, input, select {
-    font: inherit;
-}
-
-button {
-    cursor: pointer;
-}
-
-.sidebar {
-    width: 245px;
-    position: fixed;
-    inset: 0 auto 0 0;
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    padding: 28px 20px;
-    z-index: 10;
-}
-
-.logo {
-    font-size: 27px;
-    font-weight: 800;
-    letter-spacing: -1.5px;
-    margin-bottom: 45px;
-}
-
-.logo span {
-    color: var(--primary);
-}
-
-.nav-label {
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    margin: 25px 12px 12px;
-}
-
-.nav-item {
-    display: block;
-    padding: 14px;
-    margin-bottom: 7px;
-    text-decoration: none;
-    color: var(--muted);
-    border-radius: 12px;
-    font-size: 14px;
-    font-weight: 500;
-    transition: .2s;
-}
-
-.nav-item:hover,
-.nav-item.active {
-    background: #6366f119;
-    color: var(--primary);
-}
-
-.main {
-    margin-left: 245px;
-    padding: 30px;
-    max-width: 1700px;
-}
-
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-}
-
-.topbar h2 {
-    font-size: 23px;
-}
-
-.theme-btn {
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 11px 16px;
-}
-
-.hero {
-    background: linear-gradient(120deg, #4338ca, #6366f1, #9333ea);
-    color: white;
-    padding: 42px;
-    border-radius: 24px;
-    margin-bottom: 28px;
-}
-
-.hero h1 {
-    font-size: clamp(28px, 4vw, 40px);
-    letter-spacing: -1.5px;
-    margin-bottom: 12px;
-}
-
-.hero p {
-    color: #e0e7ff;
-    line-height: 1.7;
-}
-
-.search-box {
-    display: flex;
-    gap: 12px;
-    margin-top: 25px;
-}
-
-.search-box input {
-    flex: 1;
-    min-width: 0;
-    padding: 17px;
-    border: none;
-    outline: none;
-    border-radius: 12px;
-    background: white;
-    color: #172033;
-}
-
-.analyze-btn {
-    background: #111827;
-    color: white;
-    border: none;
-    padding: 15px 25px;
-    border-radius: 12px;
-    font-weight: 600;
-    transition: .2s;
-}
-
-.analyze-btn:hover {
-    background: #000;
-    transform: translateY(-2px);
-}
-
-.analyze-btn:disabled {
-    opacity: .6;
-    cursor: wait;
-}
-
-.section-title {
-    font-size: 20px;
-    margin: 30px 0 18px;
-}
-
-.metrics {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-}
-
-.card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 23px;
-    transition: .25s;
-}
-
-.card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 25px #00000008;
-}
-
-.metric-icon {
-    font-size: 25px;
-    margin-bottom: 15px;
-}
-
-.metric-label {
-    color: var(--muted);
-    font-size: 13px;
-    margin-bottom: 10px;
-}
-
-.metric-value {
-    font-size: 30px;
-    font-weight: 800;
-    overflow-wrap: anywhere;
-}
-
-.analytics-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-}
-
-.video-card {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-}
-
-.video-card img {
-    width: 180px;
-    max-width: 40%;
-    border-radius: 12px;
-}
-
-.video-info h3 {
-    margin-bottom: 10px;
-    line-height: 1.5;
-}
-
-.video-info p {
-    color: var(--muted);
-    font-size: 14px;
-}
-
-.sentiment-row {
-    margin: 20px 0;
-}
-
-.sentiment-label {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    font-size: 14px;
-}
-
-.progress {
-    height: 12px;
-    background: var(--border);
-    border-radius: 20px;
-    overflow: hidden;
-}
-
-.progress-fill {
-    height: 100%;
-    width: 0;
-    border-radius: 20px;
-    transition: width .8s ease;
-}
-
-.positive-fill {
-    background: #22c55e;
-}
-
-.negative-fill {
-    background: #ef4444;
-}
-
-.neutral-fill {
-    background: #94a3b8;
-}
-
-.score {
-    text-align: center;
-    padding: 25px;
-}
-
-.score-circle {
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    margin: 0 auto 20px;
-    display: grid;
-    place-items: center;
-    background: conic-gradient(
-        var(--primary) 0%,
-        var(--border) 0%
-    );
-}
-
-.score-inner {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    background: var(--surface);
-    display: grid;
-    place-items: center;
-    font-size: 35px;
-    font-weight: 800;
-}
-
-.comment-toolbar {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.comment-toolbar input,
-.comment-toolbar select {
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface);
-    color: var(--text);
-    outline: none;
-}
-
-.comment-toolbar input {
-    flex: 1;
-    min-width: 0;
-}
-
-.comment {
-    padding: 18px 0;
-    border-bottom: 1px solid var(--border);
-}
-
-.comment:last-child {
-    border-bottom: none;
-}
-
-.comment-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-}
-
-.comment-author {
-    font-weight: 600;
-    font-size: 14px;
-}
-
-.comment-text {
-    line-height: 1.7;
-    color: var(--muted);
-    font-size: 14px;
-    overflow-wrap: anywhere;
-}
-
-.badge {
-    padding: 6px 12px;
-    border-radius: 30px;
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.Positive {
-    background: #dcfce7;
-    color: #15803d;
-}
-
-.Negative {
-    background: #fee2e2;
-    color: #b91c1c;
-}
-
-.Neutral {
-    background: #e2e8f0;
-    color: #475569;
-}
-
-.keywords {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 15px;
-}
-
-.keyword {
-    background: #6366f119;
-    color: var(--primary);
-    padding: 9px 14px;
-    border-radius: 25px;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.empty {
-    color: var(--muted);
-    text-align: center;
-    padding: 30px;
-}
-
-.loader {
-    display: none;
-    text-align: center;
-    padding: 25px;
-}
-
-.spinner {
-    width: 38px;
-    height: 38px;
-    border: 4px solid var(--border);
-    border-top-color: var(--primary);
-    border-radius: 50%;
-    margin: 0 auto 15px;
-    animation: spin .8s linear infinite;
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-.toast {
-    position: fixed;
-    right: 25px;
-    bottom: 25px;
-    background: #111827;
-    color: white;
-    padding: 16px 22px;
-    border-radius: 12px;
-    display: none;
-    z-index: 100;
-    max-width: 90vw;
-    box-shadow: 0 10px 30px #0003;
-}
-
-footer {
-    text-align: center;
-    color: var(--muted);
-    padding: 35px 0 10px;
-    font-size: 13px;
-}
-
-@media(max-width: 1100px) {
-    .metrics {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media(max-width: 768px) {
-    .sidebar {
-        display: none;
-    }
-
-    .main {
-        margin-left: 0;
-        padding: 18px;
-    }
-
-    .hero {
-        padding: 25px;
-    }
-
-    .analytics-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .search-box {
-        flex-direction: column;
-    }
-
-    .comment-toolbar {
-        flex-direction: column;
-    }
-
-    .metric-value {
-        font-size: 23px;
-    }
-}
-
-</style>
-</head>
-
-<body>
-
-<aside class="sidebar">
-
-    <div class="logo">Tube<span>Grow</span></div>
-
-    <div class="nav-label">WORKSPACE</div>
-
-    <a href="#dashboard" class="nav-item active">
-        ◈ &nbsp; Dashboard
-    </a>
-
-    <a href="#video" class="nav-item">
-        ▶ &nbsp; Video Analytics
-    </a>
-
-    <a href="#sentiment" class="nav-item">
-        ◎ &nbsp; Audience Insights
-    </a>
-
-    <a href="#comments" class="nav-item">
-        ▤ &nbsp; Comments
-    </a>
-
-    <a href="#keywords" class="nav-item">
-        ↗ &nbsp; Trending Keywords
-    </a>
-
-    <div class="nav-label">RESOURCES</div>
-
-    <a href="https://github.com/prakashalagundagi/TubeGrow"
-       target="_blank"
-       rel="noopener noreferrer"
-       class="nav-item">
-        ◉ &nbsp; GitHub Repository
-    </a>
-
-</aside>
-
-<main class="main" id="dashboard">
-
-    <header class="topbar">
-
-        <div>
-            <h2>Creator Dashboard</h2>
-            <p style="color:var(--muted);font-size:13px;margin-top:5px">
-                Understand your audience. Grow smarter.
-            </p>
-        </div>
-
-        <button class="theme-btn" id="themeBtn">
-            🌙
-        </button>
-
-    </header>
-
-    <section class="hero">
-
-        <h1>Grow smarter with TubeGrow.</h1>
-
-        <p>
-            Analyze YouTube videos, understand audience sentiment
-            and discover valuable content insights.
-        </p>
-
-        <form class="search-box" id="searchForm">
-
-            <input
-                id="videoUrl"
-                type="text"
-                placeholder="Paste your YouTube video URL..."
-                aria-label="YouTube video URL"
-                required
-            >
-
-            <button class="analyze-btn" id="analyzeBtn">
-                Analyze Video →
-            </button>
-
-        </form>
-
-    </section>
-
-    <div class="loader" id="loader">
-        <div class="spinner"></div>
-        <p>Analyzing video and audience insights...</p>
-    </div>
-
-    <h2 class="section-title">Performance Overview</h2>
-
-    <section class="metrics">
-
-        <div class="card">
-            <div class="metric-icon">👁️</div>
-            <div class="metric-label">Total Views</div>
-            <div class="metric-value" id="views">—</div>
-        </div>
-
-        <div class="card">
-            <div class="metric-icon">👍</div>
-            <div class="metric-label">Total Likes</div>
-            <div class="metric-value" id="likes">—</div>
-        </div>
-
-        <div class="card">
-            <div class="metric-icon">💬</div>
-            <div class="metric-label">Total Comments</div>
-            <div class="metric-value" id="commentCount">—</div>
-        </div>
-
-        <div class="card">
-            <div class="metric-icon">📈</div>
-            <div class="metric-label">Engagement Rate</div>
-            <div class="metric-value" id="engagement">—</div>
-        </div>
-
-    </section>
-
-    <h2 class="section-title" id="video">Video Information</h2>
-
-    <section class="card video-card">
-
-        <img id="thumbnail" alt="Video thumbnail" hidden>
-
-        <div class="video-info">
-            <h3 id="videoTitle">No video analyzed yet</h3>
-            <p id="channelName">
-                Enter a YouTube URL to get started.
-            </p>
-        </div>
-
-    </section>
-
-    <h2 class="section-title" id="sentiment">Audience Sentiment</h2>
-
-    <section class="analytics-grid">
-
-        <div class="card">
-
-            <h3>Sentiment Breakdown</h3>
-
-            <div class="sentiment-row">
-                <div class="sentiment-label">
-                    <span>😊 Positive</span>
-                    <strong id="positivePercent">0%</strong>
-                </div>
-                <div class="progress">
-                    <div id="positiveBar"
-                         class="progress-fill positive-fill">
-                    </div>
-                </div>
-            </div>
-
-            <div class="sentiment-row">
-                <div class="sentiment-label">
-                    <span>😞 Negative</span>
-                    <strong id="negativePercent">0%</strong>
-                </div>
-                <div class="progress">
-                    <div id="negativeBar"
-                         class="progress-fill negative-fill">
-                    </div>
-                </div>
-            </div>
-
-            <div class="sentiment-row">
-                <div class="sentiment-label">
-                    <span>😐 Neutral</span>
-                    <strong id="neutralPercent">0%</strong>
-                </div>
-                <div class="progress">
-                    <div id="neutralBar"
-                         class="progress-fill neutral-fill">
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="card score">
-
-            <h3>Audience Sentiment Score</h3>
-
-            <br>
-
-            <div class="score-circle" id="scoreCircle">
-                <div class="score-inner" id="scoreValue">—</div>
-            </div>
-
-            <h3 id="audienceMood">Awaiting Analysis</h3>
-
-            <p style="color:var(--muted);margin-top:10px">
-                Based on sampled audience comments
-            </p>
-
-        </div>
-
-    </section>
-
-    <h2 class="section-title" id="keywords">Trending Keywords</h2>
-
-    <section class="card">
-        <div class="keywords" id="keywordList">
-            <p class="empty">Keywords will appear after analysis.</p>
-        </div>
-    </section>
-
-    <h2 class="section-title" id="comments">Audience Comments</h2>
-
-    <section class="card">
-
-        <div class="comment-toolbar">
-
-            <input
-                id="commentSearch"
-                placeholder="Search comments..."
-                aria-label="Search comments"
-            >
-
-            <select id="sentimentFilter" aria-label="Filter sentiment">
-                <option value="All">All Sentiments</option>
-                <option value="Positive">Positive</option>
-                <option value="Negative">Negative</option>
-                <option value="Neutral">Neutral</option>
-            </select>
-
-        </div>
-
-        <div id="commentList">
-            <p class="empty">No comments analyzed yet.</p>
-        </div>
-
-    </section>
-
-    <footer>
-        TubeGrow © 2026 · Creator Analytics Platform
-        <br><br>
-        Build. Analyze. Grow.
-    </footer>
-
-</main>
-
-<div class="toast" id="toast" role="status"></div>
-
 <script>
 
 // ========================================
 // API CONFIGURATION
 // ========================================
 
-// Change this URL to match your backend.
-
-const API_URL = "https://tubegrow-backend.onrender.com/api/analyze";
+const API_URL = "https://tubegrow.onrender.com/api/analyze";
 
 let allComments = [];
 
 const $ = id => document.getElementById(id);
+
 
 // ========================================
 // THEME TOGGLE
@@ -763,11 +24,15 @@ $("themeBtn").addEventListener("click", () => {
 
     const dark = document.body.classList.toggle("dark");
 
-    localStorage.setItem("theme", dark ? "dark" : "light");
+    localStorage.setItem(
+        "theme",
+        dark ? "dark" : "light"
+    );
 
     $("themeBtn").textContent = dark ? "☀️" : "🌙";
 
 });
+
 
 // ========================================
 // TOAST NOTIFICATION
@@ -786,9 +51,10 @@ function showToast(message) {
 
     toastTimer = setTimeout(() => {
         toast.style.display = "none";
-    }, 4000);
+    }, 5000);
 
 }
+
 
 // ========================================
 // YOUTUBE URL VALIDATION
@@ -796,7 +62,7 @@ function showToast(message) {
 
 function extractVideoId(value) {
 
-    value = value.trim();
+    value = String(value || "").trim();
 
     if (/^[a-zA-Z0-9_-]{11}$/.test(value)) {
         return value;
@@ -805,27 +71,41 @@ function extractVideoId(value) {
     try {
 
         const url = new URL(value);
-        const host = url.hostname.replace(/^www\./, "");
+
+        if (!["http:", "https:"].includes(url.protocol)) {
+            return null;
+        }
+
+        const host = url.hostname
+            .toLowerCase()
+            .replace(/^www\./, "");
 
         let id = null;
 
         if (host === "youtu.be") {
-            id = url.pathname.split("/")[1];
-        }
 
-        if (
+            id = url.pathname.split("/")[1];
+
+        } else if (
             host === "youtube.com" ||
             host === "m.youtube.com"
         ) {
+
             id = url.searchParams.get("v");
 
             if (!id) {
+
                 const parts = url.pathname.split("/");
 
-                if (["shorts", "embed", "live"].includes(parts[1])) {
+                if (
+                    ["shorts", "embed", "live"]
+                        .includes(parts[1])
+                ) {
                     id = parts[2];
                 }
+
             }
+
         }
 
         return /^[a-zA-Z0-9_-]{11}$/.test(id || "")
@@ -833,16 +113,20 @@ function extractVideoId(value) {
             : null;
 
     } catch {
+
         return null;
+
     }
 
 }
+
 
 // ========================================
 // ADVANCED SENTIMENT ANALYSIS
 // ========================================
 
 const positiveWords = new Set([
+
     "good", "great", "love", "amazing",
     "helpful", "awesome", "excellent",
     "nice", "best", "cool", "perfect",
@@ -852,9 +136,11 @@ const positiveWords = new Set([
     "thank", "liked", "inspiring",
     "valuable", "informative", "interesting",
     "creative", "professional", "masterpiece"
+
 ]);
 
 const negativeWords = new Set([
+
     "bad", "hate", "slow", "boring",
     "awful", "confusing", "weak",
     "poor", "worst", "terrible",
@@ -864,18 +150,23 @@ const negativeWords = new Set([
     "horrible", "dislike", "incorrect",
     "overrated", "clickbait", "trash",
     "pathetic", "pointless"
+
 ]);
 
 const negations = new Set([
+
     "not", "never", "no", "hardly",
     "don't", "doesn't", "didn't",
     "isn't", "wasn't", "can't"
+
 ]);
 
 const intensifiers = new Set([
+
     "very", "really", "extremely",
     "absolutely", "incredibly", "super",
     "totally", "too", "so"
+
 ]);
 
 function normalizeText(text) {
@@ -902,6 +193,7 @@ function detectSentiment(text) {
         let value = 0;
 
         if (positiveWords.has(word)) value = 1;
+
         if (negativeWords.has(word)) value = -1;
 
         if (!value) return;
@@ -918,13 +210,18 @@ function detectSentiment(text) {
 
             if (/[.!?,;]/.test(words[i])) break;
 
-            if (["but", "however", "although"].includes(words[i])) {
+            if (
+                ["but", "however", "although"]
+                    .includes(words[i])
+            ) {
                 break;
             }
 
             if (negations.has(words[i])) {
+
                 value *= -1;
                 break;
+
             }
 
         }
@@ -934,19 +231,25 @@ function detectSentiment(text) {
     });
 
     score += (
-        original.match(/❤️|❤|😍|🔥|👍|👏|😊|💯|🥰|🤩|🙌/gu) || []
+        original.match(
+            /❤️|❤|😍|🔥|👍|👏|😊|💯|🥰|🤩|🙌/gu
+        ) || []
     ).length;
 
     score -= (
-        original.match(/👎|😡|🤬|😠|😞|😒|🤮|💩|😤/gu) || []
+        original.match(
+            /👎|😡|🤬|😠|😞|😒|🤮|💩|😤/gu
+        ) || []
     ).length;
 
     if (score > 0) return "Positive";
+
     if (score < 0) return "Negative";
 
     return "Neutral";
 
 }
+
 
 // ========================================
 // COMMENT NORMALIZATION
@@ -957,9 +260,12 @@ function normalizeComment(comment) {
     if (typeof comment === "string") {
 
         return {
+
             author: "YouTube User",
-            text: comment,
+            text: normalizeText(comment),
+            likes: 0,
             sentiment: detectSentiment(comment)
+
         };
 
     }
@@ -978,17 +284,28 @@ function normalizeComment(comment) {
         "";
 
     return {
+
         author:
+            item.authorName ||
             item.authorDisplayName ||
             item.author ||
             "YouTube User",
 
         text: normalizeText(text),
 
+        likes: Number(
+            item.likes ?? item.likeCount ?? 0
+        ),
+
+        publishedAt:
+            item.publishedAt || "",
+
         sentiment: detectSentiment(text)
+
     };
 
 }
+
 
 // ========================================
 // AUDIENCE ANALYTICS
@@ -997,13 +314,17 @@ function normalizeComment(comment) {
 function updateSentiment(comments) {
 
     const counts = {
+
         Positive: 0,
         Negative: 0,
         Neutral: 0
+
     };
 
     comments.forEach(comment => {
+
         counts[comment.sentiment]++;
+
     });
 
     const total = comments.length;
@@ -1012,27 +333,37 @@ function updateSentiment(comments) {
         total ? Math.round(value / total * 100) : 0;
 
     const positive = percentage(counts.Positive);
+
     const negative = percentage(counts.Negative);
+
     const neutral = percentage(counts.Neutral);
 
     $("positivePercent").textContent = positive + "%";
+
     $("negativePercent").textContent = negative + "%";
+
     $("neutralPercent").textContent = neutral + "%";
 
     $("positiveBar").style.width = positive + "%";
+
     $("negativeBar").style.width = negative + "%";
+
     $("neutralBar").style.width = neutral + "%";
 
     const score = total
         ? Math.round(
-            (counts.Positive + counts.Neutral * 0.5)
-            / total * 100
+            (
+                counts.Positive +
+                counts.Neutral * 0.5
+            ) / total * 100
         )
         : 0;
 
-    $("scoreValue").textContent = total ? score + "%" : "—";
+    $("scoreValue").textContent =
+        total ? score + "%" : "—";
 
     $("scoreCircle").style.background =
+
         `conic-gradient(
             var(--primary) ${score}%,
             var(--border) ${score}%
@@ -1042,17 +373,34 @@ function updateSentiment(comments) {
 
     if (total) {
 
-        if (score >= 80) mood = "Excellent Audience Response";
-        else if (score >= 60) mood = "Positive Audience Response";
-        else if (score >= 40) mood = "Mixed Audience Response";
-        else if (score >= 20) mood = "Negative Audience Response";
-        else mood = "Very Negative Audience Response";
+        if (score >= 80) {
+
+            mood = "Excellent Audience Response";
+
+        } else if (score >= 60) {
+
+            mood = "Positive Audience Response";
+
+        } else if (score >= 40) {
+
+            mood = "Mixed Audience Response";
+
+        } else if (score >= 20) {
+
+            mood = "Negative Audience Response";
+
+        } else {
+
+            mood = "Very Negative Audience Response";
+
+        }
 
     }
 
     $("audienceMood").textContent = mood;
 
 }
+
 
 // ========================================
 // TRENDING KEYWORD ANALYSIS
@@ -1061,16 +409,20 @@ function updateSentiment(comments) {
 function generateKeywords(comments) {
 
     const stopWords = new Set([
+
         "the", "and", "this", "that", "with",
         "have", "from", "your", "you", "for",
         "are", "was", "were", "but", "not",
         "can", "will", "what", "when", "how",
         "very", "really", "just", "like",
         "about", "there", "they", "video",
-        "would", "could", "should", "been"
+        "would", "could", "should", "been",
+        "has", "had", "its", "our", "all",
+        "some", "than", "then", "also"
+
     ]);
 
-    const frequency = {};
+    const frequency = Object.create(null);
 
     comments.forEach(comment => {
 
@@ -1081,7 +433,10 @@ function generateKeywords(comments) {
         words.forEach(word => {
 
             if (!stopWords.has(word)) {
-                frequency[word] = (frequency[word] || 0) + 1;
+
+                frequency[word] =
+                    (frequency[word] || 0) + 1;
+
             }
 
         });
@@ -1089,7 +444,9 @@ function generateKeywords(comments) {
     });
 
     const keywords = Object.entries(frequency)
+
         .sort((a, b) => b[1] - a[1])
+
         .slice(0, 15);
 
     const container = $("keywordList");
@@ -1097,8 +454,12 @@ function generateKeywords(comments) {
     container.replaceChildren();
 
     if (!keywords.length) {
-        container.textContent = "No keywords available.";
+
+        container.textContent =
+            "No keywords available.";
+
         return;
+
     }
 
     keywords.forEach(([word, count]) => {
@@ -1106,6 +467,7 @@ function generateKeywords(comments) {
         const tag = document.createElement("span");
 
         tag.className = "keyword";
+
         tag.textContent = `${word} · ${count}`;
 
         container.appendChild(tag);
@@ -1113,6 +475,7 @@ function generateKeywords(comments) {
     });
 
 }
+
 
 // ========================================
 // COMMENT SEARCH AND FILTERING
@@ -1128,11 +491,19 @@ function renderComments() {
     const filtered = allComments.filter(comment => {
 
         const matchesSearch =
-            comment.text.toLowerCase().includes(search) ||
-            String(comment.author).toLowerCase().includes(search);
+
+            comment.text
+                .toLowerCase()
+                .includes(search) ||
+
+            String(comment.author)
+                .toLowerCase()
+                .includes(search);
 
         const matchesSentiment =
+
             filter === "All" ||
+
             comment.sentiment === filter;
 
         return matchesSearch && matchesSentiment;
@@ -1148,7 +519,9 @@ function renderComments() {
         const empty = document.createElement("p");
 
         empty.className = "empty";
-        empty.textContent = "No matching comments found.";
+
+        empty.textContent =
+            "No matching comments found.";
 
         container.appendChild(empty);
 
@@ -1156,38 +529,70 @@ function renderComments() {
 
     }
 
+    const fragment = document.createDocumentFragment();
+
     filtered.forEach(comment => {
 
         const card = document.createElement("div");
+
         card.className = "comment";
 
         const header = document.createElement("div");
+
         header.className = "comment-header";
 
         const author = document.createElement("span");
+
         author.className = "comment-author";
+
         author.textContent = comment.author;
 
         const badge = document.createElement("span");
-        badge.className = "badge " + comment.sentiment;
+
+        badge.className =
+            "badge " + comment.sentiment;
+
         badge.textContent = comment.sentiment;
 
         const text = document.createElement("p");
+
         text.className = "comment-text";
+
         text.textContent = comment.text;
 
-        header.append(author, badge);
-        card.append(header, text);
+        const likes = document.createElement("small");
 
-        container.appendChild(card);
+        likes.style.color = "var(--muted)";
+
+        likes.style.display = "block";
+
+        likes.style.marginTop = "8px";
+
+        likes.textContent =
+            `👍 ${formatNumber(comment.likes ?? 0)} likes`;
+
+        header.append(author, badge);
+
+        card.append(header, text, likes);
+
+        fragment.appendChild(card);
 
     });
 
+    container.appendChild(fragment);
+
 }
 
-$("commentSearch").addEventListener("input", renderComments);
+$("commentSearch").addEventListener(
+    "input",
+    renderComments
+);
 
-$("sentimentFilter").addEventListener("change", renderComments);
+$("sentimentFilter").addEventListener(
+    "change",
+    renderComments
+);
+
 
 // ========================================
 // NUMBER FORMATTING
@@ -1195,7 +600,11 @@ $("sentimentFilter").addEventListener("change", renderComments);
 
 function formatNumber(value) {
 
-    if (value === null || value === undefined || value === "") {
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
         return "—";
     }
 
@@ -1204,11 +613,15 @@ function formatNumber(value) {
     if (!Number.isFinite(number)) return "—";
 
     return new Intl.NumberFormat("en", {
+
         notation: "compact",
+
         maximumFractionDigits: 1
+
     }).format(number);
 
 }
+
 
 // ========================================
 // UPDATE VIDEO DASHBOARD
@@ -1217,12 +630,15 @@ function formatNumber(value) {
 function updateDashboard(data, videoId) {
 
     const video =
+
+        data.metadata ||
         data.video ||
         data.videoDetails ||
         data.items?.[0] ||
         data;
 
     const stats =
+
         video.statistics ||
         data.statistics ||
         data.stats ||
@@ -1231,150 +647,245 @@ function updateDashboard(data, videoId) {
     const snippet = video.snippet || video;
 
     const views = stats.viewCount ?? stats.views;
+
     const likes = stats.likeCount ?? stats.likes;
 
     const comments =
+
         stats.commentCount ??
         stats.commentsCount ??
-        (typeof stats.comments === "number"
-            ? stats.comments
-            : undefined);
+        (
+            typeof stats.comments === "number"
+                ? stats.comments
+                : undefined
+        );
 
     const engagement =
+
         Number(views) > 0 &&
         likes != null &&
         comments != null
-            ? (
-                (Number(likes) + Number(comments))
-                / Number(views) * 100
-              ).toFixed(2) + "%"
-            : "—";
 
-    $("views").textContent = formatNumber(views);
-    $("likes").textContent = formatNumber(likes);
-    $("commentCount").textContent = formatNumber(comments);
-    $("engagement").textContent = engagement;
+        ? (
+            (Number(likes) + Number(comments))
+            / Number(views) * 100
+        ).toFixed(2) + "%"
+
+        : "—";
+
+    $("views").textContent =
+        formatNumber(views);
+
+    $("likes").textContent =
+        formatNumber(likes);
+
+    $("commentCount").textContent =
+        formatNumber(comments);
+
+    $("engagement").textContent =
+        engagement;
 
     $("videoTitle").textContent =
-        snippet.title || "YouTube Video";
+
+        snippet.title ||
+        "YouTube Video";
 
     $("channelName").textContent =
+
         snippet.channelTitle ||
         snippet.channelName ||
         "YouTube Creator";
 
     $("thumbnail").src =
+
         `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
     $("thumbnail").hidden = false;
 
     const rawComments =
+
         data.comments?.items ||
         data.comments ||
         data.commentThreads?.items ||
         [];
 
     allComments = Array.isArray(rawComments)
-        ? rawComments.map(normalizeComment)
+
+        ? rawComments
+            .map(normalizeComment)
+            .filter(comment => comment.text.trim())
+
         : [];
 
     updateSentiment(allComments);
+
     generateKeywords(allComments);
+
     renderComments();
 
 }
+
 
 // ========================================
 // BACKEND API INTEGRATION
 // ========================================
 
-$("searchForm").addEventListener("submit", async event => {
+$("searchForm").addEventListener(
+    "submit",
+    async event => {
 
-    event.preventDefault();
+        event.preventDefault();
 
-    const url = $("videoUrl").value.trim();
+        const url = $("videoUrl").value.trim();
 
-    const videoId = extractVideoId(url);
+        const videoId = extractVideoId(url);
 
-    if (!videoId) {
-        showToast("Please enter a valid YouTube video URL.");
-        return;
-    }
+        if (!videoId) {
 
-    $("loader").style.display = "block";
-    $("analyzeBtn").disabled = true;
-    $("analyzeBtn").textContent = "Analyzing...";
-
-    try {
-
-        const response = await fetch(API_URL, {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                url,
-                videoId
-            })
-
-        });
-
-        if (!response.ok) {
-            throw new Error(
-                `Backend request failed (${response.status})`
+            showToast(
+                "Please enter a valid YouTube video URL."
             );
+
+            return;
+
         }
 
-        const result = await response.json();
+        $("loader").style.display = "block";
 
-        if (result.error) {
-            throw new Error(result.error);
+        $("analyzeBtn").disabled = true;
+
+        $("analyzeBtn").textContent =
+            "Analyzing...";
+
+        try {
+
+            const response = await fetch(API_URL, {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type": "application/json"
+
+                },
+
+                body: JSON.stringify({
+
+                    url:
+                        `https://www.youtube.com/watch?v=${videoId}`
+
+                })
+
+            });
+
+            // Read response only once
+
+            const result = await response.json();
+
+            if (!response.ok || result.error) {
+
+                throw new Error(
+
+                    result.error ||
+
+                    `Backend request failed (${response.status})`
+
+                );
+
+            }
+
+            console.log(
+                "TubeGrow API response:",
+                result
+            );
+
+            updateDashboard(
+
+                result.data || result,
+
+                videoId
+
+            );
+
+            const warning =
+                result.commentWarning ||
+                result.data?.commentWarning;
+
+            if (warning) {
+
+                showToast(
+                    "Video analyzed. " + warning
+                );
+
+            } else {
+
+                showToast(
+                    "Video analysis completed successfully!"
+                );
+
+            }
+
+        } catch (error) {
+
+            console.error(
+                "TubeGrow Analysis Error:",
+                error
+            );
+
+            if (error instanceof TypeError) {
+
+                showToast(
+                    "Cannot connect to backend. Check Render and CORS settings."
+                );
+
+            } else {
+
+                showToast(
+
+                    error.message ||
+
+                    "Unable to analyze video."
+
+                );
+
+            }
+
+        } finally {
+
+            $("loader").style.display = "none";
+
+            $("analyzeBtn").disabled = false;
+
+            $("analyzeBtn").textContent =
+                "Analyze Video →";
+
         }
-
-        updateDashboard(result.data || result, videoId);
-
-        showToast("Video analysis completed successfully!");
-
-    } catch (error) {
-
-        console.error(error);
-
-        showToast(
-            error.message ||
-            "Unable to analyze video. Check your backend."
-        );
-
-    } finally {
-
-        $("loader").style.display = "none";
-        $("analyzeBtn").disabled = false;
-        $("analyzeBtn").textContent = "Analyze Video →";
 
     }
+);
 
-});
 
 // ========================================
 // SIDEBAR NAVIGATION
 // ========================================
 
-document.querySelectorAll(".nav-item").forEach(item => {
+document.querySelectorAll(".nav-item")
+    .forEach(item => {
 
-    item.addEventListener("click", () => {
+        item.addEventListener("click", () => {
 
-        document.querySelectorAll(".nav-item")
-            .forEach(link => link.classList.remove("active"));
+            document.querySelectorAll(".nav-item")
 
-        item.classList.add("active");
+                .forEach(link =>
+
+                    link.classList.remove("active")
+
+                );
+
+            item.classList.add("active");
+
+        });
 
     });
 
-});
-
 </script>
-
-</body>
-</html>
