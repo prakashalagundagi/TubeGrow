@@ -2,6 +2,10 @@ import http from "node:http";
 import fs from "node:fs";
 import { URL } from "node:url";
 
+// ==========================================
+// ENVIRONMENT CONFIGURATION
+// ==========================================
+
 try {
   const envFile = fs.readFileSync(
     new URL("./.env", import.meta.url),
@@ -20,10 +24,8 @@ try {
       );
     }
   });
-
 } catch {
-  // Environment variables may be provided
-  // by the process manager instead.
+  // Render provides environment variables.
 }
 
 const port = Number(process.env.PORT || 5000);
@@ -32,12 +34,13 @@ const youtubeApiKey = (
   process.env.YOUTUBE_API_KEY || ""
 ).trim();
 
-const allowedOrigin =
-  process.env.FRONTEND_URL || "http://localhost:3000";
-
+const allowedOrigin = (
+  process.env.FRONTEND_URL ||
+  "https://prakashalagundagi.github.io"
+).trim().replace(/\/+$/, "");
 
 // ==========================================
-// SEND JSON RESPONSE
+// JSON RESPONSE AND CORS
 // ==========================================
 
 function sendJson(response, status, payload) {
@@ -45,36 +48,47 @@ function sendJson(response, status, payload) {
     "Content-Type": "application/json; charset=utf-8",
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS"
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Cache-Control": "no-store"
   });
 
-  response.end(JSON.stringify(payload));
+  response.end(
+    status === 204 ? undefined : JSON.stringify(payload)
+  );
 }
-
 
 // ==========================================
 // YOUTUBE URL VALIDATION
 // ==========================================
 
 function getVideoId(value) {
+  const input = String(value || "").trim();
+
+  if (/^[A-Za-z0-9_-]{11}$/.test(input)) {
+    return input;
+  }
+
   try {
-    const url = new URL(String(value || "").trim());
+    const url = new URL(input);
 
     if (!["https:", "http:"].includes(url.protocol)) {
       return null;
     }
 
     const host = url.hostname.toLowerCase();
+
     let id = null;
 
     if (host === "youtu.be") {
       id = url.pathname.split("/")[1];
 
     } else if (
-      ["youtube.com", "www.youtube.com", "m.youtube.com"]
-        .includes(host)
+      [
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com"
+      ].includes(host)
     ) {
-
       if (url.pathname === "/watch") {
         id = url.searchParams.get("v");
 
@@ -94,89 +108,110 @@ function getVideoId(value) {
   }
 }
 
-
 // ==========================================
 // YOUTUBE API REQUEST
 // ==========================================
 
 async function youtubeRequest(endpoint) {
-  const response = await fetch(endpoint);
+  const response = await fetch(endpoint, {
+    signal: AbortSignal.timeout(15000)
+  });
+
   const body = await response.text();
 
   let data;
 
   try {
     data = JSON.parse(body);
-
   } catch {
-    throw new Error(
-      `YouTube returned an invalid response (${response.status}).`
-    );
+    throw new Error("Invalid response from YouTube API.");
   }
 
   if (!response.ok) {
+    const reason =
+      data?.error?.errors?.[0]?.reason || "";
 
-    const apiErrorMessage = data?.error?.message || "";
+    const message =
+      data?.error?.message || "";
+
+    if (reason === "commentsDisabled") {
+      const error = new Error(
+        "Comments are disabled for this video."
+      );
+
+      error.code = "COMMENTS_DISABLED";
+
+      throw error;
+    }
+
+    if (
+      reason === "quotaExceeded" ||
+      reason === "dailyLimitExceeded"
+    ) {
+      throw new Error(
+        "YouTube API quota exceeded. Try again later."
+      );
+    }
+
+    if (
+      reason === "keyInvalid" ||
+      /API key not valid/i.test(message)
+    ) {
+      throw new Error(
+        "Invalid YouTube API key. Check Render environment variables."
+      );
+    }
 
     if (
       data?.error?.details?.some(
         (detail) =>
           detail?.reason === "API_KEY_SERVICE_BLOCKED"
       ) ||
-      /has not been used|disabled|enable it/i.test(
-        apiErrorMessage
-      )
+      /has not been used|disabled|enable it/i.test(message)
     ) {
       throw new Error(
-        "YouTube Data API v3 is blocked for this server key. Enable YouTube Data API v3 in Google Cloud or configure a key that has access to it."
-      );
-    }
-
-    if (
-      data?.error?.errors?.some(
-        (item) => item?.reason === "keyInvalid"
-      )
-    ) {
-      throw new Error(
-        "The server YouTube API key is invalid. Replace YOUTUBE_API_KEY in backend/.env."
+        "Enable YouTube Data API v3 in Google Cloud and check API key restrictions."
       );
     }
 
     throw new Error(
-      data?.error?.message ||
-      `YouTube request failed (${response.status}).`
+      message || `YouTube API error (${response.status})`
     );
   }
 
   return data;
 }
 
-
 // ==========================================
-// FETCH ALL YOUTUBE COMMENTS
+// FETCH YOUTUBE COMMENTS
 // ==========================================
 
 async function fetchAllComments(videoId, query) {
-
   const comments = [];
 
   let pageToken = "";
   let pageCount = 0;
 
-  const maxPages = 50;
+  // Fetch up to 500 top-level comments.
+  const maxPages = 5;
 
   do {
-
     const pageQuery = pageToken
       ? `&pageToken=${encodeURIComponent(pageToken)}`
       : "";
 
-    const data = await youtubeRequest(
-      `https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&videoId=${videoId}&maxResults=100&order=relevance&${query}${pageQuery}`
-    );
+    const endpoint =
+      `https://www.googleapis.com/youtube/v3/commentThreads` +
+      `?part=snippet` +
+      `&videoId=${videoId}` +
+      `&maxResults=100` +
+      `&order=relevance` +
+      `&textFormat=plainText` +
+      `&${query}${pageQuery}`;
+
+    const data = await youtubeRequest(endpoint);
 
     for (const comment of data.items || []) {
-
       const snippet =
         comment?.snippet?.topLevelComment?.snippet;
 
@@ -193,9 +228,8 @@ async function fetchAllComments(videoId, query) {
         authorName:
           snippet.authorDisplayName || "Anonymous",
 
-        likes: Number.isFinite(Number(snippet.likeCount))
-          ? Number(snippet.likeCount)
-          : 0,
+        likes:
+          Number(snippet.likeCount) || 0,
 
         text,
 
@@ -205,19 +239,16 @@ async function fetchAllComments(videoId, query) {
     }
 
     pageToken = data.nextPageToken || "";
-    pageCount += 1;
+
+    pageCount++;
 
   } while (pageToken && pageCount < maxPages);
 
-
-  // ==========================================
-  // OPTIMIZED DUPLICATE COMMENT REMOVAL
-  // ==========================================
+  // Remove duplicate comments.
 
   const uniqueComments = new Map();
 
   for (const comment of comments) {
-
     const key = JSON.stringify([
       comment.authorName,
       comment.text
@@ -231,16 +262,14 @@ async function fetchAllComments(videoId, query) {
   return Array.from(uniqueComments.values());
 }
 
-
 // ==========================================
 // ANALYZE YOUTUBE VIDEO
 // ==========================================
 
 async function analyzeVideo(videoUrl) {
-
   if (!youtubeApiKey) {
     throw new Error(
-      "YouTube API access is not configured on the server."
+      "YOUTUBE_API_KEY is missing from Render environment variables."
     );
   }
 
@@ -255,59 +284,91 @@ async function analyzeVideo(videoUrl) {
   const query =
     `key=${encodeURIComponent(youtubeApiKey)}`;
 
-  const [metadataData, comments] = await Promise.all([
-
-    youtubeRequest(
-      `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=${videoId}&${query}`
-    ),
-
-    fetchAllComments(videoId, query)
-
-  ]);
+  const metadataData = await youtubeRequest(
+    `https://www.googleapis.com/youtube/v3/videos` +
+    `?part=snippet,statistics&id=${videoId}&${query}`
+  );
 
   const item = metadataData.items?.[0];
 
   if (!item) {
     throw new Error(
-      "No video metadata found for this video."
+      "Video not found or unavailable."
     );
   }
 
+  let comments = [];
+  let commentWarning = "";
+
+  try {
+    comments = await fetchAllComments(videoId, query);
+
+  } catch (error) {
+    commentWarning =
+      error instanceof Error
+        ? error.message
+        : "Unable to fetch comments.";
+
+    console.warn(
+      "Comment fetching failed:",
+      commentWarning
+    );
+  }
+
+  const viewCount =
+    Number(item.statistics?.viewCount) || 0;
+
+  const likeCount =
+    Number(item.statistics?.likeCount) || 0;
+
+  const commentCount =
+    Number(item.statistics?.commentCount) || 0;
+
+  const engagementRate = viewCount > 0
+    ? ((likeCount + commentCount) / viewCount) * 100
+    : 0;
+
   return {
+    success: true,
 
     videoId,
 
     comments,
 
-    metadata: {
+    commentWarning,
 
+    sampledCommentCount: comments.length,
+
+    metadata: {
       title:
         item.snippet?.title ||
         "YouTube Video Analysis",
 
       channelTitle:
         item.snippet?.channelTitle ||
-        "Channel",
+        "Unknown Channel",
 
       description:
-        item.snippet?.description ||
-        "No description available.",
+        item.snippet?.description || "",
 
       publishedAt:
         item.snippet?.publishedAt || "",
 
-      viewCount:
-        item.statistics?.viewCount || 0,
+      thumbnail:
+        item.snippet?.thumbnails?.high?.url ||
+        `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
 
-      likeCount:
-        item.statistics?.likeCount || 0,
+      viewCount,
 
-      commentCount:
-        item.statistics?.commentCount || 0
+      likeCount,
+
+      commentCount,
+
+      engagementRate:
+        Number(engagementRate.toFixed(2))
     }
   };
 }
-
 
 // ==========================================
 // CREATE HTTP SERVER
@@ -316,81 +377,116 @@ async function analyzeVideo(videoUrl) {
 const server = http.createServer(
   async (request, response) => {
 
-    // Handle CORS preflight requests
+    // Handle CORS preflight.
 
     if (request.method === "OPTIONS") {
       sendJson(response, 204, {});
       return;
     }
 
-
-    // Validate API endpoint
+    // Health check endpoint.
 
     if (
-      request.method !== "POST" ||
-      request.url !== "/api/analyze"
+      request.method === "GET" &&
+      (
+        request.url === "/" ||
+        request.url === "/health"
+      )
     ) {
-      sendJson(response, 404, {
-        error: "Not found."
+      sendJson(response, 200, {
+        status: "online",
+        service: "TubeGrow API",
+        apiConfigured: Boolean(youtubeApiKey),
+        endpoint: "/api/analyze",
+        method: "POST"
       });
 
       return;
     }
 
+    // Validate endpoint.
 
-    // Receive request body
+    if (request.url !== "/api/analyze") {
+      sendJson(response, 404, {
+        error: "Endpoint not found."
+      });
 
-    let rawBody = "";
+      return;
+    }
 
-    request.on("data", (chunk) => {
+    if (request.method !== "POST") {
+      sendJson(response, 405, {
+        error: "Use POST to analyze a video."
+      });
 
-      rawBody += chunk;
+      return;
+    }
 
-      if (rawBody.length > 20_000) {
-        request.destroy();
+    // Receive and process request.
+
+    try {
+      let rawBody = "";
+
+      for await (const chunk of request) {
+        rawBody += chunk;
+
+        if (rawBody.length > 20000) {
+          sendJson(response, 413, {
+            error: "Request is too large."
+          });
+
+          return;
+        }
       }
 
-    });
+      const body = JSON.parse(rawBody || "{}");
 
+      // Support different frontend property names.
 
-    // Process request
+      const videoUrl =
+        body.url ||
+        body.videoUrl ||
+        body.videoId;
 
-    request.on("end", async () => {
-
-      try {
-
-        const body = JSON.parse(rawBody || "{}");
-
-        const result = await analyzeVideo(body.url);
-
-        sendJson(response, 200, result);
-
-      } catch (error) {
-
+      if (!videoUrl) {
         sendJson(response, 400, {
-
-          error: error instanceof Error
-            ? error.message
-            : "Analysis failed."
-
+          error: "YouTube video URL is required."
         });
 
+        return;
       }
 
-    });
+      const result = await analyzeVideo(videoUrl);
 
+      sendJson(response, 200, result);
+
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Video analysis failed.";
+
+      console.error("Analysis error:", message);
+
+      sendJson(response, 400, {
+        success: false,
+        error: message
+      });
+    }
   }
 );
-
 
 // ==========================================
 // START SERVER
 // ==========================================
 
-server.listen(port, () => {
-
+server.listen(port, "0.0.0.0", () => {
+  console.log("==============================");
+  console.log("TubeGrow API is running");
+  console.log(`Port: ${port}`);
+  console.log(`Frontend: ${allowedOrigin}`);
   console.log(
-    `TubeGrow API listening on http://localhost:${port}`
+    `YouTube API configured: ${Boolean(youtubeApiKey)}`
   );
-
+  console.log("==============================");
 });
