@@ -1,68 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TubeGrow | YouTube Creator Analytics</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+:root {
+    --primary: #6366f1;
+    --secondary: #8b5cf6;
+    --background: #f5f7fb;
+    --surface: #ffffff;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #16a34a;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --shadow: 0 4px 20px rgba(0,0,0,.04);
+}
+
+body.dark {
+    --background: #0b1120;
+    --surface: #151e2f;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #293548;
+    --shadow: 0 4px 20px rgba(0,0,0,.15);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Inter, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    transition: background .2s, color .2s;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 28px 18px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 45px;
+    padding: 0 10px;
+}
+
+.logo-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: linear-gradient(135deg,#6366f1,#9333ea);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+
+.logo h2 {
+    font-size: 22px;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: var(--primary);
+}
+
+.nav-title {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 12px;
+}
+
+.nav-link {
+    display: block;
+    padding: 14px 16px;
+    margin-bottom: 5px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: rgba(99,102,241,.1);
+    color: var(--primary);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.api-status {
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.status-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    color: var(--muted);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--yellow);
+    border-radius: 50%;
+}
+
+.status-dot.online {
+    background: var(--green);
+}
+
+.status-dot.offline {
+    background: var(--red);
+}
+
+.main {
+    margin-left: 240px;
+    min-height: 100vh;
+}
+
+.header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header h3 {
+    font-size: 17px;
+}
+
+.header p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.secondary-btn {
+    padding: 10px 15px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.content {
+    padding: 30px;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.hero {
+    background: linear-gradient(120deg,#4338ca,#6366f1,#9333ea);
+    border-radius: 20px;
+    padding: 38px;
+    color: white;
+    margin-bottom: 25px;
+}
+
+.badge {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.hero h1 {
+    font-size: clamp(26px,4vw,36px);
+    letter-spacing: -1.5px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    font-size: 14px;
+    line-height: 1.8;
+    opacity: .9;
+    max-width: 650px;
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+    max-width: 850px;
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    outline: none;
+    color: #172033;
+    background: white;
+    font-size: 13px;
+}
+
+.primary-btn {
+    padding: 14px 22px;
+    border: none;
+    border-radius: 10px;
+    background: #172033;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.primary-btn:hover {
+    transform: translateY(-1px);
+}
+
+.example-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 12px;
+    text-decoration: underline;
+    margin-top: 15px;
+}
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 28px 0 16px;
+}
+
+.section-title h2 {
+    font-size: 19px;
+    letter-spacing: -.5px;
+}
+
+.section-title span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+}
+
+.video-card {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+}
+
+.thumbnail {
+    width: 220px;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    border-radius: 12px;
+    background: var(--background);
+}
+
+.video-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.video-details h2 {
+    font-size: 19px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.video-details p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.video-link {
+    display: inline-block;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 12px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 16px;
+}
+
+.metric-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(99,102,241,.1);
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    margin-bottom: 15px;
+    font-size: 19px;
+}
+
+.metric-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.metric-value {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin: 10px 0;
+}
+
+.metric-note {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.card-subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.donut {
+    width: 190px;
+    height: 190px;
+    margin: 15px auto 25px;
+    border-radius: 50%;
+    background: conic-gradient(
+        #16a34a 0% 0%,
+        #ef4444 0% 0%,
+        #94a3b8 0% 100%
+    );
+    display: grid;
+    place-items: center;
+}
+
+.donut-center {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-center strong {
+    font-size: 30px;
+}
+
+.donut-center span {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.legend {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    text-align: center;
+}
+
+.legend-item {
+    padding: 12px 5px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.legend-item strong {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 6px;
+}
+
+.legend-item span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.positive {
+    color: var(--green);
+}
+
+.negative {
+    color: var(--red);
+}
+
+.neutral {
+    color: var(--muted);
+}
+
+.keyword-row {
+    margin-bottom: 17px;
+}
+
+.keyword-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.progress-track {
+    height: 8px;
+    background: var(--background);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg,#6366f1,#a855f7);
+    border-radius: 10px;
+    transition: width .4s;
+}
+
+.insight-box {
+    padding: 18px;
+    background: rgba(99,102,241,.07);
+    border: 1px solid rgba(99,102,241,.15);
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.insight-box strong {
+    color: var(--primary);
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.toolbar input,
+.toolbar select {
+    padding: 11px 13px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    outline: none;
+    font-size: 12px;
+}
+
+.toolbar input {
+    flex: 1;
+    min-width: 150px;
+}
+
+.comment {
+    padding: 17px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+}
+
+.comment:last-child {
+    border-bottom: none;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(99,102,241,.12);
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.comment-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.comment-header strong {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.comment-text {
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.comment-meta {
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.sentiment-badge {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.sentiment-badge.positive {
+    background: rgba(22,163,74,.1);
+}
+
+.sentiment-badge.negative {
+    background: rgba(239,68,68,.1);
+}
+
+.sentiment-badge.neutral {
+    background: rgba(148,163,184,.12);
+}
+
+.empty-state {
+    padding: 35px 15px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.loader {
+    display: none;
+    padding: 28px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.spinner {
+    width: 35px;
+    height: 35px;
+    border: 3px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin: 0 auto 15px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.loader p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.error-box {
+    display: none;
+    background: rgba(239,68,68,.08);
+    color: var(--red);
+    border: 1px solid rgba(239,68,68,.2);
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.warning-box {
+    display: none;
+    background: rgba(245,158,11,.08);
+    color: var(--text);
+    border: 1px solid rgba(245,158,11,.3);
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 15px;
+}
+
+.history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.history-item:last-child {
+    border-bottom: none;
+}
+
+.history-item strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.history-item p {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+    font-size: 12px;
+}
+
+.footer {
+    padding: 30px 15px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.footer a {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+#dashboard {
+    display: none;
+}
+
+@media(max-width:1100px) {
+    .metrics {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width:800px) {
+    .sidebar {
+        display: none;
+    }
+
+    .main {
+        margin-left: 0;
+    }
+
+    .header {
+        padding: 18px;
+    }
+
+    .content {
+        padding: 18px;
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 25px;
+    }
+}
+
+@media(max-width:500px) {
+    .search-box {
+        flex-direction: column;
+    }
+
+    .video-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .thumbnail {
+        width: 100%;
+    }
+
+    .metric-value {
+        font-size: 23px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .header h3 {
+        font-size: 14px;
+    }
+
+    .header p {
+        display: none;
+    }
+
+    .metrics {
+        gap: 10px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">▶</div>
+        <h2>Tube<span>Grow</span></h2>
+    </div>
+
+    <div class="nav-title">WORKSPACE</div>
+
+    <a href="#overview" class="nav-link active">
+        ◈ &nbsp; Overview
+    </a>
+
+    <a href="#sentiment" class="nav-link">
+        ◉ &nbsp; Sentiment Analysis
+    </a>
+
+    <a href="#keywords" class="nav-link">
+        # &nbsp; Trending Keywords
+    </a>
+
+    <a href="#comments" class="nav-link">
+        ▤ &nbsp; Audience Comments
+    </a>
+
+    <a href="#history" class="nav-link">
+        ◷ &nbsp; Analysis History
+    </a>
+
+    <div class="nav-title">RESOURCES</div>
+
+    <a class="nav-link"
+       href="https://github.com/prakashalagundagi/TubeGrow"
+       target="_blank"
+       rel="noopener noreferrer">
+        ↗ &nbsp; GitHub Repository
+    </a>
+
+    <div class="sidebar-bottom">
+
+        <div class="api-status">
+
+            <strong>API Connection</strong>
+
+            <div class="status-line">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="apiStatus">Checking connection...</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <header class="header">
+
+        <div>
+            <h3>Creator Analytics Dashboard</h3>
+            <p>Understand your audience. Grow your channel.</p>
+        </div>
+
+        <div class="header-actions">
+
+            <button class="secondary-btn" id="themeBtn">
+                ☾ Dark Mode
+            </button>
+
+        </div>
+
+    </header>
+
+    <div class="content">
+
+        <section class="hero" id="overview">
+
+            <span class="badge">
+                YOUTUBE AUDIENCE INTELLIGENCE
+            </span>
+
+            <h1>Turn Comments Into Insights.</h1>
+
+            <p>
+                Analyze YouTube videos, understand audience
+                sentiment, discover trending keywords and
+                make better content decisions.
+            </p>
+
+            <form class="search-box" id="searchForm">
+
+                <input
+                    type="text"
+                    id="videoUrl"
+                    placeholder="Paste a YouTube video or Shorts URL..."
+                    autocomplete="off"
+                    required
+                >
+
+                <button class="primary-btn" id="analyzeBtn">
+                    Analyze Video →
+                </button>
+
+            </form>
+
+            <button class="example-btn" id="exampleBtn">
+                Try an example video
+            </button>
+
+        </section>
+
+        <div class="error-box" id="errorBox"
+             role="alert"></div>
+
+        <div class="card loader" id="loader">
+
+            <div class="spinner"></div>
+
+            <strong>Analyzing your video...</strong>
+
+            <p>
+                Retrieving video information and audience comments.
+                The free backend may take longer to start.
+            </p>
+
+        </div>
+
+        <section id="dashboard">
+
+            <div class="section-title">
+                <h2>Video Overview</h2>
+                <span id="sampleInfo"></span>
+            </div>
+
+            <div class="card video-card">
+
+                <img class="thumbnail"
+                     id="thumbnail"
+                     alt="YouTube video thumbnail">
+
+                <div class="video-details">
+
+                    <h2 id="videoTitle">Video Title</h2>
+
+                    <p id="channelName">Channel</p>
+
+                    <p id="publishedDate"></p>
+
+                    <a class="video-link"
+                       id="watchLink"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Watch on YouTube ↗
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="warning-box" id="warningBox"></div>
+
+            <div class="section-title">
+                <h2>Performance Metrics</h2>
+                <span>Public YouTube statistics</span>
+            </div>
+
+            <div class="metrics">
+
+                <div class="card">
+
+                    <div class="metric-icon">◉</div>
+
+                    <div class="metric-label">Total Views</div>
+
+                    <div class="metric-value" id="viewCount">0</div>
+
+                    <div class="metric-note">Video reach</div>
+
+                </div>
+
+                <div class="card">
+
+                    <div class="metric-icon">♡</div>
+
+                    <div class="metric-label">Total Likes</div>
+
+                    <div class="metric-value" id="likeCount">0</div>
+
+                    <div class="metric-note">Audience appreciation</div>
+
+                </div>
+
+                <div class="card">
+
+                    <div class="metric-icon">▤</div>
+
+                    <div class="metric-label">Total Comments</div>
+
+                    <div class="metric-value" id="commentCount">0</div>
+
+                    <div class="metric-note">Public comment count</div>
+
+                </div>
+
+                <div class="card">
+
+                    <div class="metric-icon">↗</div>
+
+                    <div class="metric-label">Engagement Rate</div>
+
+                    <div class="metric-value" id="engagementRate">
+                        0%
+                    </div>
+
+                    <div class="metric-note">
+                        (Likes + comments) / views
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="section-title" id="sentiment">
+
+                <h2>Audience Intelligence</h2>
+
+                <span>Rule-based comment analysis</span>
+
+            </div>
+
+            <div class="analytics-grid">
+
+                <div class="card">
+
+                    <h3 class="card-title">Sentiment Distribution</h3>
+
+                    <p class="card-subtitle">
+                        Estimated audience reactions from sampled comments.
+                    </p>
+
+                    <div class="donut" id="donut">
+
+                        <div class="donut-center">
+
+                            <strong id="sampleCount">0</strong>
+
+                            <span>Analyzed comments</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="legend">
+
+                        <div class="legend-item">
+
+                            <strong class="positive"
+                                    id="positivePercent">0%</strong>
+
+                            <span>Positive</span>
+
+                        </div>
+
+                        <div class="legend-item">
+
+                            <strong class="negative"
+                                    id="negativePercent">0%</strong>
+
+                            <span>Negative</span>
+
+                        </div>
+
+                        <div class="legend-item">
+
+                            <strong class="neutral"
+                                    id="neutralPercent">0%</strong>
+
+                            <span>Neutral</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card" id="keywords">
+
+                    <h3 class="card-title">Trending Keywords</h3>
+
+                    <p class="card-subtitle">
+                        Frequently mentioned words in audience comments.
+                    </p>
+
+                    <div id="keywordList"></div>
+
+                </div>
+
+            </div>
+
+            <div class="section-title">
+                <h2>Audience Insights</h2>
+            </div>
+
+            <div class="card">
+
+                <div class="insight-box" id="insightText">
+                    Analyze a video to generate audience insights.
+                </div>
+
+            </div>
+
+            <div class="section-title" id="comments">
+
+                <h2>Audience Comments</h2>
+
+                <span id="filteredCount"></span>
+
+            </div>
+
+            <div class="card">
+
+                <div class="toolbar">
+
+                    <input type="search"
+                           id="commentSearch"
+                           placeholder="Search comments...">
+
+                    <select id="sentimentFilter">
+
+                        <option value="all">All Sentiments</option>
+
+                        <option value="positive">Positive</option>
+
+                        <option value="negative">Negative</option>
+
+                        <option value="neutral">Neutral</option>
+
+                    </select>
+
+                    <select id="sortComments">
+
+                        <option value="default">Default Order</option>
+
+                        <option value="likes">Most Liked</option>
+
+                        <option value="newest">Newest First</option>
+
+                    </select>
+
+                    <button class="secondary-btn" id="exportBtn">
+                        ↓ Export CSV
+                    </button>
+
+                </div>
+
+                <div id="commentList"></div>
+
+                <div class="pagination">
+
+                    <button class="secondary-btn" id="prevPage">
+                        ← Previous
+                    </button>
+
+                    <span id="pageInfo">Page 1</span>
+
+                    <button class="secondary-btn" id="nextPage">
+                        Next →
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <div class="section-title" id="history">
+
+            <h2>Recent Analysis</h2>
+
+            <button class="secondary-btn" id="clearHistory">
+                Clear History
+            </button>
+
+        </div>
+
+        <div class="card" id="historyList">
+
+            <div class="empty-state">
+                Your recently analyzed videos will appear here.
+            </div>
+
+        </div>
+
+        <footer class="footer">
+
+            <p>
+                TubeGrow — YouTube Creator Analytics
+            </p>
+
+            <p>
+                Built by
+                <a href="https://github.com/prakashalagundagi"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Prakash Alagundagi
+                </a>
+            </p>
+
+            <p>
+                Powered by YouTube Data API v3.
+                Sentiment results are approximate and sample-based.
+            </p>
+
+        </footer>
+
+    </div>
+
+</main>
+
 <script>
 
-// ========================================
+"use strict";
+
+// =========================================
 // API CONFIGURATION
-// ========================================
+// =========================================
 
-const API_URL = "https://tubegrow.onrender.com/api/analyze";
+const API_BASE = "https://tubegrow.onrender.com";
 
-let allComments = [];
+const API_URL = `${API_BASE}/api/analyze`;
 
 const $ = id => document.getElementById(id);
 
+let allComments = [];
+let filteredComments = [];
+let currentPage = 1;
+let currentVideoId = "";
+let analyzing = false;
 
-// ========================================
-// THEME TOGGLE
-// ========================================
+const PAGE_SIZE = 15;
 
-if (localStorage.getItem("theme") === "dark") {
-    document.body.classList.add("dark");
-    $("themeBtn").textContent = "☀️";
+
+// =========================================
+// THEME MANAGEMENT
+// =========================================
+
+function applyTheme(theme) {
+
+    document.body.classList.toggle(
+        "dark",
+        theme === "dark"
+    );
+
+    $("themeBtn").textContent =
+        theme === "dark"
+            ? "☀ Light Mode"
+            : "☾ Dark Mode";
+
+    try {
+        localStorage.setItem("tubegrow-theme", theme);
+    } catch {}
+
 }
+
+let savedTheme = "light";
+
+try {
+
+    savedTheme =
+        localStorage.getItem("tubegrow-theme") || "light";
+
+} catch {}
+
+applyTheme(savedTheme);
 
 $("themeBtn").addEventListener("click", () => {
 
-    const dark = document.body.classList.toggle("dark");
+    const dark =
+        document.body.classList.contains("dark");
 
-    localStorage.setItem(
-        "theme",
-        dark ? "dark" : "light"
-    );
-
-    $("themeBtn").textContent = dark ? "☀️" : "🌙";
+    applyTheme(dark ? "light" : "dark");
 
 });
 
 
-// ========================================
-// TOAST NOTIFICATION
-// ========================================
+// =========================================
+// API CONNECTION STATUS
+// =========================================
 
-let toastTimer;
+async function checkBackend() {
 
-function showToast(message) {
+    $("apiStatus").textContent = "Connecting...";
 
-    const toast = $("toast");
+    $("statusDot").className = "status-dot";
 
-    toast.textContent = message;
-    toast.style.display = "block";
+    try {
 
-    clearTimeout(toastTimer);
+        const response = await fetch(
+            `${API_BASE}/health`,
+            {
+                signal: AbortSignal.timeout(60000)
+            }
+        );
 
-    toastTimer = setTimeout(() => {
-        toast.style.display = "none";
-    }, 5000);
+        if (!response.ok) {
+            throw new Error("Backend unavailable");
+        }
+
+        const data = await response.json();
+
+        if (data.apiConfigured === false) {
+
+            $("apiStatus").textContent = "API key missing";
+
+            $("statusDot").className =
+                "status-dot offline";
+
+            return;
+
+        }
+
+        $("apiStatus").textContent = "Backend online";
+
+        $("statusDot").className =
+            "status-dot online";
+
+    } catch {
+
+        $("apiStatus").textContent = "Backend unavailable";
+
+        $("statusDot").className =
+            "status-dot offline";
+
+    }
 
 }
 
+checkBackend();
 
-// ========================================
+
+// =========================================
 // YOUTUBE URL VALIDATION
-// ========================================
+// =========================================
 
 function extractVideoId(value) {
 
-    value = String(value || "").trim();
+    value = String(value).trim();
 
     if (/^[a-zA-Z0-9_-]{11}$/.test(value)) {
         return value;
@@ -70,17 +1355,17 @@ function extractVideoId(value) {
 
     try {
 
-        const url = new URL(value);
-
-        if (!["http:", "https:"].includes(url.protocol)) {
-            return null;
+        if (!/^https?:\/\//i.test(value)) {
+            value = "https://" + value;
         }
+
+        const url = new URL(value);
 
         const host = url.hostname
             .toLowerCase()
             .replace(/^www\./, "");
 
-        let id = null;
+        let id = "";
 
         if (host === "youtu.be") {
 
@@ -88,21 +1373,18 @@ function extractVideoId(value) {
 
         } else if (
             host === "youtube.com" ||
-            host === "m.youtube.com"
+            host.endsWith(".youtube.com")
         ) {
 
-            id = url.searchParams.get("v");
+            if (url.pathname === "/watch") {
 
-            if (!id) {
+                id = url.searchParams.get("v");
 
-                const parts = url.pathname.split("/");
+            } else if (
+                /^\/(shorts|embed|live)\//.test(url.pathname)
+            ) {
 
-                if (
-                    ["shorts", "embed", "live"]
-                        .includes(parts[1])
-                ) {
-                    id = parts[2];
-                }
+                id = url.pathname.split("/")[2];
 
             }
 
@@ -121,70 +1403,73 @@ function extractVideoId(value) {
 }
 
 
-// ========================================
-// ADVANCED SENTIMENT ANALYSIS
-// ========================================
+// =========================================
+// NUMBER FORMATTING
+// =========================================
+
+function formatNumber(value) {
+
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "N/A";
+    }
+
+    return new Intl.NumberFormat("en", {
+        notation: "compact",
+        maximumFractionDigits: 1
+    }).format(number);
+
+}
+
+
+// =========================================
+// SENTIMENT ANALYSIS
+// =========================================
 
 const positiveWords = new Set([
 
-    "good", "great", "love", "amazing",
-    "helpful", "awesome", "excellent",
-    "nice", "best", "cool", "perfect",
-    "wonderful", "useful", "beautiful",
-    "fantastic", "brilliant", "superb",
-    "impressive", "incredible", "thanks",
-    "thank", "liked", "inspiring",
-    "valuable", "informative", "interesting",
-    "creative", "professional", "masterpiece"
+    "good", "great", "excellent", "amazing",
+    "awesome", "love", "best", "beautiful",
+    "helpful", "perfect", "wonderful", "nice",
+    "fantastic", "superb", "incredible",
+    "interesting", "useful", "thanks",
+    "thank", "happy", "enjoy", "enjoyed",
+    "brilliant", "impressive", "legend",
+    "favorite", "favourite", "outstanding",
+    "inspiring", "valuable", "funny",
+    "cool", "liked", "recommend"
 
 ]);
 
 const negativeWords = new Set([
 
-    "bad", "hate", "slow", "boring",
-    "awful", "confusing", "weak",
-    "poor", "worst", "terrible",
-    "useless", "disappointed", "repetitive",
-    "frustrating", "annoying", "fake",
-    "misleading", "waste", "stupid",
-    "horrible", "dislike", "incorrect",
-    "overrated", "clickbait", "trash",
-    "pathetic", "pointless"
+    "bad", "worst", "hate", "terrible",
+    "awful", "boring", "useless", "poor",
+    "disappointing", "fake", "wrong",
+    "stupid", "annoying", "waste",
+    "horrible", "dislike", "cringe",
+    "misleading", "scam", "pathetic",
+    "ridiculous", "unhelpful", "sad",
+    "broken", "problem", "garbage"
 
 ]);
 
 const negations = new Set([
 
-    "not", "never", "no", "hardly",
-    "don't", "doesn't", "didn't",
-    "isn't", "wasn't", "can't"
+    "not", "never", "no", "dont",
+    "didnt", "isnt", "wasnt", "cannot"
 
 ]);
 
-const intensifiers = new Set([
+function analyzeSentiment(text) {
 
-    "very", "really", "extremely",
-    "absolutely", "incredibly", "super",
-    "totally", "too", "so"
-
-]);
-
-function normalizeText(text) {
-
-    return String(text ?? "")
-        .replace(/<[^>]*>/g, " ")
-        .replace(/’/g, "'")
-        .trim();
-
-}
-
-function detectSentiment(text) {
-
-    const original = normalizeText(text);
-
-    const words = original
+    const normalized = String(text)
         .toLowerCase()
-        .match(/[a-z]+(?:'[a-z]+)?|[.!?,;]/g) || [];
+        .replace(/['’]/g, "");
+
+    const words =
+        normalized.match(/[a-z]+/g) || [];
 
     let score = 0;
 
@@ -192,262 +1477,150 @@ function detectSentiment(text) {
 
         let value = 0;
 
-        if (positiveWords.has(word)) value = 1;
-
-        if (negativeWords.has(word)) value = -1;
-
-        if (!value) return;
-
-        if (intensifiers.has(words[index - 1])) {
-            value *= 2;
+        if (positiveWords.has(word)) {
+            value = 1;
         }
 
-        for (
-            let i = index - 1;
-            i >= Math.max(0, index - 3);
-            i--
+        if (negativeWords.has(word)) {
+            value = -1;
+        }
+
+        const previous =
+            words.slice(Math.max(0, index - 3), index);
+
+        if (previous.some(w => negations.has(w))) {
+            value *= -1;
+        }
+
+        if (
+            ["very", "really", "extremely", "absolutely"]
+                .includes(words[index - 1])
         ) {
-
-            if (/[.!?,;]/.test(words[i])) break;
-
-            if (
-                ["but", "however", "although"]
-                    .includes(words[i])
-            ) {
-                break;
-            }
-
-            if (negations.has(words[i])) {
-
-                value *= -1;
-                break;
-
-            }
-
+            value *= 1.5;
         }
 
         score += value;
 
     });
 
-    score += (
-        original.match(
-            /❤️|❤|😍|🔥|👍|👏|😊|💯|🥰|🤩|🙌/gu
-        ) || []
-    ).length;
+    const positiveEmoji =
+        normalized.match(/❤️|😍|🔥|👏|👍|😊|😂|❤/gu) || [];
 
-    score -= (
-        original.match(
-            /👎|😡|🤬|😠|😞|😒|🤮|💩|😤/gu
-        ) || []
-    ).length;
+    const negativeEmoji =
+        normalized.match(/😡|👎|🤮|😠|💩/gu) || [];
 
-    if (score > 0) return "Positive";
+    score += positiveEmoji.length;
+    score -= negativeEmoji.length;
 
-    if (score < 0) return "Negative";
+    if (score > 0) return "positive";
 
-    return "Neutral";
+    if (score < 0) return "negative";
+
+    return "neutral";
 
 }
 
 
-// ========================================
+// =========================================
 // COMMENT NORMALIZATION
-// ========================================
+// =========================================
 
 function normalizeComment(comment) {
 
-    if (typeof comment === "string") {
+    const source =
+        typeof comment === "string"
+            ? { text: comment }
+            : comment || {};
 
-        return {
+    const text = String(
 
-            author: "YouTube User",
-            text: normalizeText(comment),
-            likes: 0,
-            sentiment: detectSentiment(comment)
+        source.text ||
+        source.textDisplay ||
+        source.textOriginal ||
+        source.comment ||
+        ""
 
-        };
-
-    }
-
-    const item =
-        comment?.snippet?.topLevelComment?.snippet ||
-        comment?.snippet ||
-        comment ||
-        {};
-
-    const text =
-        item.textOriginal ||
-        item.textDisplay ||
-        item.text ||
-        comment?.text ||
-        "";
+    );
 
     return {
 
-        author:
-            item.authorName ||
-            item.authorDisplayName ||
-            item.author ||
-            "YouTube User",
+        author: String(
 
-        text: normalizeText(text),
+            source.authorName ||
+            source.authorDisplayName ||
+            source.author ||
+            "YouTube User"
 
-        likes: Number(
-            item.likes ?? item.likeCount ?? 0
         ),
 
-        publishedAt:
-            item.publishedAt || "",
+        text,
 
-        sentiment: detectSentiment(text)
+        likes: Number(source.likeCount || source.likes || 0),
+
+        date: source.publishedAt || source.date || "",
+
+        sentiment: analyzeSentiment(text)
 
     };
 
 }
 
 
-// ========================================
-// AUDIENCE ANALYTICS
-// ========================================
+// =========================================
+// KEYWORD EXTRACTION
+// =========================================
 
-function updateSentiment(comments) {
+const stopWords = new Set([
 
-    const counts = {
+    "the","and","this","that","with","from",
+    "have","has","had","you","your","are",
+    "was","were","will","would","could",
+    "should","for","but","not","can","all",
+    "they","them","their","what","when",
+    "where","which","who","how","why",
+    "just","like","very","really","much",
+    "some","more","there","here","about",
+    "into","than","then","also","been",
+    "being","only","such","video","videos",
+    "because","these","those","dont","its",
+    "get","got","out","our","his","her",
+    "she","him","one","two","any","too",
+    "now","even","most","other","over",
+    "still","again","every","always",
+    "never","https","http","www","com"
 
-        Positive: 0,
-        Negative: 0,
-        Neutral: 0
+]);
 
-    };
+function extractKeywords(comments) {
 
-    comments.forEach(comment => {
-
-        counts[comment.sentiment]++;
-
-    });
-
-    const total = comments.length;
-
-    const percentage = value =>
-        total ? Math.round(value / total * 100) : 0;
-
-    const positive = percentage(counts.Positive);
-
-    const negative = percentage(counts.Negative);
-
-    const neutral = percentage(counts.Neutral);
-
-    $("positivePercent").textContent = positive + "%";
-
-    $("negativePercent").textContent = negative + "%";
-
-    $("neutralPercent").textContent = neutral + "%";
-
-    $("positiveBar").style.width = positive + "%";
-
-    $("negativeBar").style.width = negative + "%";
-
-    $("neutralBar").style.width = neutral + "%";
-
-    const score = total
-        ? Math.round(
-            (
-                counts.Positive +
-                counts.Neutral * 0.5
-            ) / total * 100
-        )
-        : 0;
-
-    $("scoreValue").textContent =
-        total ? score + "%" : "—";
-
-    $("scoreCircle").style.background =
-
-        `conic-gradient(
-            var(--primary) ${score}%,
-            var(--border) ${score}%
-        )`;
-
-    let mood = "No Comment Data";
-
-    if (total) {
-
-        if (score >= 80) {
-
-            mood = "Excellent Audience Response";
-
-        } else if (score >= 60) {
-
-            mood = "Positive Audience Response";
-
-        } else if (score >= 40) {
-
-            mood = "Mixed Audience Response";
-
-        } else if (score >= 20) {
-
-            mood = "Negative Audience Response";
-
-        } else {
-
-            mood = "Very Negative Audience Response";
-
-        }
-
-    }
-
-    $("audienceMood").textContent = mood;
-
-}
-
-
-// ========================================
-// TRENDING KEYWORD ANALYSIS
-// ========================================
-
-function generateKeywords(comments) {
-
-    const stopWords = new Set([
-
-        "the", "and", "this", "that", "with",
-        "have", "from", "your", "you", "for",
-        "are", "was", "were", "but", "not",
-        "can", "will", "what", "when", "how",
-        "very", "really", "just", "like",
-        "about", "there", "they", "video",
-        "would", "could", "should", "been",
-        "has", "had", "its", "our", "all",
-        "some", "than", "then", "also"
-
-    ]);
-
-    const frequency = Object.create(null);
+    const frequencies = new Map();
 
     comments.forEach(comment => {
 
-        const words = comment.text
-            .toLowerCase()
-            .match(/[a-z]{3,}/g) || [];
+        const words =
+            comment.text.toLowerCase()
+                .match(/[a-z]{3,}/g) || [];
 
         words.forEach(word => {
 
-            if (!stopWords.has(word)) {
+            if (stopWords.has(word)) return;
 
-                frequency[word] =
-                    (frequency[word] || 0) + 1;
-
-            }
+            frequencies.set(
+                word,
+                (frequencies.get(word) || 0) + 1
+            );
 
         });
 
     });
 
-    const keywords = Object.entries(frequency)
+    return [...frequencies.entries()]
+        .sort((a,b) => b[1] - a[1])
+        .slice(0,8);
 
-        .sort((a, b) => b[1] - a[1])
+}
 
-        .slice(0, 15);
+function renderKeywords(keywords) {
 
     const container = $("keywordList");
 
@@ -456,72 +1629,260 @@ function generateKeywords(comments) {
     if (!keywords.length) {
 
         container.textContent =
-            "No keywords available.";
+            "No sufficient keyword data available.";
 
         return;
 
     }
 
-    keywords.forEach(([word, count]) => {
+    const maximum = keywords[0][1];
 
-        const tag = document.createElement("span");
+    keywords.forEach(([word,count]) => {
 
-        tag.className = "keyword";
+        const row = document.createElement("div");
 
-        tag.textContent = `${word} · ${count}`;
+        row.className = "keyword-row";
 
-        container.appendChild(tag);
+        const info = document.createElement("div");
+
+        info.className = "keyword-info";
+
+        const label = document.createElement("span");
+
+        label.textContent = word;
+
+        const value = document.createElement("span");
+
+        value.textContent = `${count} mentions`;
+
+        info.append(label,value);
+
+        const track = document.createElement("div");
+
+        track.className = "progress-track";
+
+        const fill = document.createElement("div");
+
+        fill.className = "progress-fill";
+
+        fill.style.width =
+            `${count / maximum * 100}%`;
+
+        track.appendChild(fill);
+
+        row.append(info,track);
+
+        container.appendChild(row);
 
     });
 
 }
 
 
-// ========================================
-// COMMENT SEARCH AND FILTERING
-// ========================================
+// =========================================
+// SENTIMENT CHART
+// =========================================
 
-function renderComments() {
+function renderSentiment(comments) {
 
-    const search = $("commentSearch")
-        .value.toLowerCase().trim();
+    const total = comments.length;
 
-    const filter = $("sentimentFilter").value;
+    const positive = comments.filter(
+        c => c.sentiment === "positive"
+    ).length;
 
-    const filtered = allComments.filter(comment => {
+    const negative = comments.filter(
+        c => c.sentiment === "negative"
+    ).length;
+
+    const neutral = total - positive - negative;
+
+    const p = total ? positive / total * 100 : 0;
+
+    const n = total ? negative / total * 100 : 0;
+
+    const u = total ? neutral / total * 100 : 0;
+
+    $("positivePercent").textContent = p.toFixed(1) + "%";
+
+    $("negativePercent").textContent = n.toFixed(1) + "%";
+
+    $("neutralPercent").textContent = u.toFixed(1) + "%";
+
+    $("sampleCount").textContent = total;
+
+    $("donut").style.background = total
+
+        ? `conic-gradient(
+            #16a34a 0% ${p}%,
+            #ef4444 ${p}% ${p+n}%,
+            #94a3b8 ${p+n}% 100%
+        )`
+
+        : "#94a3b8";
+
+    return {positive,negative,neutral,p,n,u};
+
+}
+
+
+// =========================================
+// AUDIENCE INSIGHTS
+// =========================================
+
+function renderInsights(sentiment, keywords) {
+
+    const container = $("insightText");
+
+    if (!allComments.length) {
+
+        container.textContent =
+            "No comments were available for sentiment analysis.";
+
+        return;
+
+    }
+
+    let insight = "";
+
+    if (sentiment.p > 50) {
+
+        insight =
+            "The sampled comments show a predominantly positive response.";
+
+    } else if (sentiment.n > 35) {
+
+        insight =
+            "A substantial portion of sampled comments contain negative language. Review recurring audience concerns.";
+
+    } else {
+
+        insight =
+            "The sampled audience reactions are mixed or predominantly neutral.";
+
+    }
+
+    if (keywords.length) {
+
+        insight +=
+            " Frequently mentioned keywords include " +
+            keywords.slice(0,3).map(item => item[0]).join(", ") +
+            ".";
+
+    }
+
+    insight +=
+        " These results use approximate English keyword-based sentiment analysis and may not capture sarcasm or other languages.";
+
+    container.textContent = insight;
+
+}
+
+
+// =========================================
+// COMMENT FILTERING AND SORTING
+// =========================================
+
+function filterComments(resetPage = true) {
+
+    const search =
+        $("commentSearch").value.toLowerCase().trim();
+
+    const sentiment = $("sentimentFilter").value;
+
+    const sort = $("sortComments").value;
+
+    filteredComments = allComments.filter(comment => {
 
         const matchesSearch =
 
-            comment.text
-                .toLowerCase()
-                .includes(search) ||
+            comment.text.toLowerCase().includes(search) ||
 
-            String(comment.author)
-                .toLowerCase()
-                .includes(search);
+            comment.author.toLowerCase().includes(search);
 
         const matchesSentiment =
 
-            filter === "All" ||
+            sentiment === "all" ||
 
-            comment.sentiment === filter;
+            comment.sentiment === sentiment;
 
         return matchesSearch && matchesSentiment;
 
     });
 
+    if (sort === "likes") {
+
+        filteredComments.sort(
+            (a,b) => b.likes - a.likes
+        );
+
+    }
+
+    if (sort === "newest") {
+
+        filteredComments.sort(
+            (a,b) =>
+                (Date.parse(b.date) || 0) -
+                (Date.parse(a.date) || 0)
+        );
+
+    }
+
+    if (resetPage) {
+        currentPage = 1;
+    }
+
+    renderComments();
+
+}
+
+
+// =========================================
+// COMMENT RENDERING
+// =========================================
+
+function renderComments() {
+
     const container = $("commentList");
 
     container.replaceChildren();
 
-    if (!filtered.length) {
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filteredComments.length / PAGE_SIZE)
+    );
 
-        const empty = document.createElement("p");
+    currentPage = Math.min(
+        Math.max(1,currentPage),
+        totalPages
+    );
 
-        empty.className = "empty";
+    const start = (currentPage - 1) * PAGE_SIZE;
 
-        empty.textContent =
-            "No matching comments found.";
+    const pageComments = filteredComments.slice(
+        start,
+        start + PAGE_SIZE
+    );
+
+    $("filteredCount").textContent =
+        `${filteredComments.length} comments`;
+
+    $("pageInfo").textContent =
+        `Page ${currentPage} of ${totalPages}`;
+
+    $("prevPage").disabled = currentPage === 1;
+
+    $("nextPage").disabled = currentPage >= totalPages;
+
+    $("exportBtn").disabled = !filteredComments.length;
+
+    if (!pageComments.length) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "empty-state";
+
+        empty.textContent = "No matching comments found.";
 
         container.appendChild(empty);
 
@@ -529,363 +1890,635 @@ function renderComments() {
 
     }
 
-    const fragment = document.createDocumentFragment();
+    pageComments.forEach(comment => {
 
-    filtered.forEach(comment => {
+        const row = document.createElement("div");
 
-        const card = document.createElement("div");
+        row.className = "comment";
 
-        card.className = "comment";
+        const avatar = document.createElement("div");
+
+        avatar.className = "avatar";
+
+        avatar.textContent =
+            comment.author.charAt(0).toUpperCase() || "U";
+
+        const body = document.createElement("div");
+
+        body.className = "comment-body";
 
         const header = document.createElement("div");
 
         header.className = "comment-header";
 
-        const author = document.createElement("span");
-
-        author.className = "comment-author";
+        const author = document.createElement("strong");
 
         author.textContent = comment.author;
 
         const badge = document.createElement("span");
 
         badge.className =
-            "badge " + comment.sentiment;
+            "sentiment-badge " + comment.sentiment;
 
-        badge.textContent = comment.sentiment;
+        badge.textContent =
 
-        const text = document.createElement("p");
+            comment.sentiment.charAt(0).toUpperCase() +
+
+            comment.sentiment.slice(1);
+
+        header.append(author,badge);
+
+        const text = document.createElement("div");
 
         text.className = "comment-text";
 
         text.textContent = comment.text;
 
-        const likes = document.createElement("small");
+        const meta = document.createElement("div");
 
-        likes.style.color = "var(--muted)";
+        meta.className = "comment-meta";
 
-        likes.style.display = "block";
+        meta.textContent = `♡ ${comment.likes} likes`;
 
-        likes.style.marginTop = "8px";
+        if (comment.date && !isNaN(Date.parse(comment.date))) {
 
-        likes.textContent =
-            `👍 ${formatNumber(comment.likes ?? 0)} likes`;
+            meta.textContent +=
 
-        header.append(author, badge);
+                " · " +
 
-        card.append(header, text, likes);
+                new Date(comment.date).toLocaleDateString();
 
-        fragment.appendChild(card);
+        }
+
+        body.append(header,text,meta);
+
+        row.append(avatar,body);
+
+        container.appendChild(row);
 
     });
-
-    container.appendChild(fragment);
 
 }
 
 $("commentSearch").addEventListener(
     "input",
-    renderComments
+    () => filterComments()
 );
 
 $("sentimentFilter").addEventListener(
     "change",
-    renderComments
+    () => filterComments()
 );
 
+$("sortComments").addEventListener(
+    "change",
+    () => filterComments()
+);
 
-// ========================================
-// NUMBER FORMATTING
-// ========================================
+$("prevPage").addEventListener("click", () => {
 
-function formatNumber(value) {
-
-    if (
-        value === null ||
-        value === undefined ||
-        value === ""
-    ) {
-        return "—";
-    }
-
-    const number = Number(value);
-
-    if (!Number.isFinite(number)) return "—";
-
-    return new Intl.NumberFormat("en", {
-
-        notation: "compact",
-
-        maximumFractionDigits: 1
-
-    }).format(number);
-
-}
-
-
-// ========================================
-// UPDATE VIDEO DASHBOARD
-// ========================================
-
-function updateDashboard(data, videoId) {
-
-    const video =
-
-        data.metadata ||
-        data.video ||
-        data.videoDetails ||
-        data.items?.[0] ||
-        data;
-
-    const stats =
-
-        video.statistics ||
-        data.statistics ||
-        data.stats ||
-        video;
-
-    const snippet = video.snippet || video;
-
-    const views = stats.viewCount ?? stats.views;
-
-    const likes = stats.likeCount ?? stats.likes;
-
-    const comments =
-
-        stats.commentCount ??
-        stats.commentsCount ??
-        (
-            typeof stats.comments === "number"
-                ? stats.comments
-                : undefined
-        );
-
-    const engagement =
-
-        Number(views) > 0 &&
-        likes != null &&
-        comments != null
-
-        ? (
-            (Number(likes) + Number(comments))
-            / Number(views) * 100
-        ).toFixed(2) + "%"
-
-        : "—";
-
-    $("views").textContent =
-        formatNumber(views);
-
-    $("likes").textContent =
-        formatNumber(likes);
-
-    $("commentCount").textContent =
-        formatNumber(comments);
-
-    $("engagement").textContent =
-        engagement;
-
-    $("videoTitle").textContent =
-
-        snippet.title ||
-        "YouTube Video";
-
-    $("channelName").textContent =
-
-        snippet.channelTitle ||
-        snippet.channelName ||
-        "YouTube Creator";
-
-    $("thumbnail").src =
-
-        `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-
-    $("thumbnail").hidden = false;
-
-    const rawComments =
-
-        data.comments?.items ||
-        data.comments ||
-        data.commentThreads?.items ||
-        [];
-
-    allComments = Array.isArray(rawComments)
-
-        ? rawComments
-            .map(normalizeComment)
-            .filter(comment => comment.text.trim())
-
-        : [];
-
-    updateSentiment(allComments);
-
-    generateKeywords(allComments);
+    currentPage--;
 
     renderComments();
 
-}
+});
+
+$("nextPage").addEventListener("click", () => {
+
+    currentPage++;
+
+    renderComments();
+
+});
 
 
-// ========================================
-// BACKEND API INTEGRATION
-// ========================================
+// =========================================
+// CSV EXPORT
+// =========================================
 
-$("searchForm").addEventListener(
-    "submit",
-    async event => {
+function csvEscape(value) {
 
-        event.preventDefault();
+    let text = String(value ?? "");
 
-        const url = $("videoUrl").value.trim();
+    // Prevent spreadsheet formula injection.
 
-        const videoId = extractVideoId(url);
+    if (/^[\s]*[=+\-@]/.test(text) ||
+        /^[\t\r\n]/.test(text)) {
 
-        if (!videoId) {
-
-            showToast(
-                "Please enter a valid YouTube video URL."
-            );
-
-            return;
-
-        }
-
-        $("loader").style.display = "block";
-
-        $("analyzeBtn").disabled = true;
-
-        $("analyzeBtn").textContent =
-            "Analyzing...";
-
-        try {
-
-            const response = await fetch(API_URL, {
-
-                method: "POST",
-
-                headers: {
-
-                    "Content-Type": "application/json"
-
-                },
-
-                body: JSON.stringify({
-
-                    url:
-                        `https://www.youtube.com/watch?v=${videoId}`
-
-                })
-
-            });
-
-            // Read response only once
-
-            const result = await response.json();
-
-            if (!response.ok || result.error) {
-
-                throw new Error(
-
-                    result.error ||
-
-                    `Backend request failed (${response.status})`
-
-                );
-
-            }
-
-            console.log(
-                "TubeGrow API response:",
-                result
-            );
-
-            updateDashboard(
-
-                result.data || result,
-
-                videoId
-
-            );
-
-            const warning =
-                result.commentWarning ||
-                result.data?.commentWarning;
-
-            if (warning) {
-
-                showToast(
-                    "Video analyzed. " + warning
-                );
-
-            } else {
-
-                showToast(
-                    "Video analysis completed successfully!"
-                );
-
-            }
-
-        } catch (error) {
-
-            console.error(
-                "TubeGrow Analysis Error:",
-                error
-            );
-
-            if (error instanceof TypeError) {
-
-                showToast(
-                    "Cannot connect to backend. Check Render and CORS settings."
-                );
-
-            } else {
-
-                showToast(
-
-                    error.message ||
-
-                    "Unable to analyze video."
-
-                );
-
-            }
-
-        } finally {
-
-            $("loader").style.display = "none";
-
-            $("analyzeBtn").disabled = false;
-
-            $("analyzeBtn").textContent =
-                "Analyze Video →";
-
-        }
+        text = "'" + text;
 
     }
-);
+
+    return '"' + text.replace(/"/g,'""') + '"';
+
+}
+
+$("exportBtn").addEventListener("click", () => {
+
+    if (!filteredComments.length) return;
+
+    const rows = [
+
+        ["Author","Comment","Likes","Sentiment","Date"],
+
+        ...filteredComments.map(comment => [
+
+            comment.author,
+
+            comment.text,
+
+            comment.likes,
+
+            comment.sentiment,
+
+            comment.date
+
+        ])
+
+    ];
+
+    const csv = rows.map(
+        row => row.map(csvEscape).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob(
+        ["\uFEFF",csv],
+        {type:"text/csv;charset=utf-8"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+        `TubeGrow-${currentVideoId}-comments.csv`;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+
+});
 
 
-// ========================================
-// SIDEBAR NAVIGATION
-// ========================================
+// =========================================
+// ANALYSIS HISTORY
+// =========================================
 
-document.querySelectorAll(".nav-item")
-    .forEach(item => {
+function getHistory() {
 
-        item.addEventListener("click", () => {
+    try {
 
-            document.querySelectorAll(".nav-item")
+        const history = JSON.parse(
+            localStorage.getItem("tubegrow-history") || "[]"
+        );
 
-                .forEach(link =>
+        return Array.isArray(history) ? history : [];
 
-                    link.classList.remove("active")
+    } catch {
 
-                );
+        return [];
 
-            item.classList.add("active");
+    }
 
-        });
+}
+
+function saveHistory(videoId,title) {
+
+    const history = getHistory().filter(
+        item => item.videoId !== videoId
+    );
+
+    history.unshift({
+
+        videoId,
+
+        title,
+
+        date: new Date().toISOString()
 
     });
 
+    try {
+
+        localStorage.setItem(
+
+            "tubegrow-history",
+
+            JSON.stringify(history.slice(0,8))
+
+        );
+
+    } catch {}
+
+    renderHistory();
+
+}
+
+function renderHistory() {
+
+    const container = $("historyList");
+
+    container.replaceChildren();
+
+    const history = getHistory();
+
+    if (!history.length) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "empty-state";
+
+        empty.textContent =
+            "Your recently analyzed videos will appear here.";
+
+        container.appendChild(empty);
+
+        return;
+
+    }
+
+    history.forEach(item => {
+
+        if (!item || !extractVideoId(item.videoId)) return;
+
+        const row = document.createElement("div");
+
+        row.className = "history-item";
+
+        const details = document.createElement("div");
+
+        const title = document.createElement("strong");
+
+        title.textContent = item.title || item.videoId;
+
+        const date = document.createElement("p");
+
+        date.textContent =
+            new Date(item.date).toLocaleString();
+
+        details.append(title,date);
+
+        const button = document.createElement("button");
+
+        button.className = "secondary-btn";
+
+        button.textContent = "Analyze Again";
+
+        button.addEventListener("click", () => {
+
+            $("videoUrl").value =
+                `https://www.youtube.com/watch?v=${item.videoId}`;
+
+            analyzeVideo();
+
+            window.scrollTo({top:0,behavior:"smooth"});
+
+        });
+
+        row.append(details,button);
+
+        container.appendChild(row);
+
+    });
+
+}
+
+$("clearHistory").addEventListener("click", () => {
+
+    try {
+
+        localStorage.removeItem("tubegrow-history");
+
+    } catch {}
+
+    renderHistory();
+
+});
+
+renderHistory();
+
+
+// =========================================
+// UPDATE DASHBOARD
+// =========================================
+
+function updateDashboard(data,videoId) {
+
+    const metadata =
+
+        data.metadata ||
+
+        data.video ||
+
+        data.videoDetails ||
+
+        {};
+
+    const stats = metadata.statistics || metadata;
+
+    const title =
+        metadata.title || data.title || "YouTube Video";
+
+    const channel =
+
+        metadata.channelTitle ||
+
+        metadata.channelName ||
+
+        metadata.channel ||
+
+        "YouTube Channel";
+
+    const views = Number(
+        stats.viewCount ?? stats.views ?? 0
+    );
+
+    const likes = Number(
+        stats.likeCount ?? stats.likes ?? 0
+    );
+
+    const comments = Number(
+        stats.commentCount ?? stats.comments ?? 0
+    );
+
+    const engagement = views > 0
+
+        ? (likes + comments) / views * 100
+
+        : 0;
+
+    $("videoTitle").textContent = title;
+
+    $("channelName").textContent = channel;
+
+    $("viewCount").textContent = formatNumber(views);
+
+    $("likeCount").textContent = formatNumber(likes);
+
+    $("commentCount").textContent = formatNumber(comments);
+
+    $("engagementRate").textContent =
+        engagement.toFixed(2) + "%";
+
+    $("thumbnail").src =
+        `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+
+    $("watchLink").href =
+        `https://www.youtube.com/watch?v=${videoId}`;
+
+    const published = metadata.publishedAt;
+
+    $("publishedDate").textContent =
+
+        published && !isNaN(Date.parse(published))
+
+            ? "Published: " +
+              new Date(published).toLocaleDateString()
+
+            : "";
+
+    allComments = (
+
+        Array.isArray(data.comments)
+
+            ? data.comments
+
+            : []
+
+    ).map(normalizeComment).filter(
+        comment => comment.text.trim()
+    );
+
+    $("sampleInfo").textContent =
+        `${allComments.length} sampled comments`;
+
+    const sentiment = renderSentiment(allComments);
+
+    const keywords = extractKeywords(allComments);
+
+    renderKeywords(keywords);
+
+    renderInsights(sentiment,keywords);
+
+    $("commentSearch").value = "";
+
+    $("sentimentFilter").value = "all";
+
+    $("sortComments").value = "default";
+
+    filterComments();
+
+    const warning =
+
+        data.commentWarning ||
+
+        (!allComments.length
+            ? "No comments were returned for this video."
+            : "");
+
+    $("warningBox").textContent = warning;
+
+    $("warningBox").style.display =
+        warning ? "block" : "none";
+
+    currentVideoId = videoId;
+
+    saveHistory(videoId,title);
+
+    $("dashboard").style.display = "block";
+
+}
+
+
+// =========================================
+// FETCH YOUTUBE DATA
+// =========================================
+
+async function analyzeVideo() {
+
+    if (analyzing) return;
+
+    const input = $("videoUrl").value.trim();
+
+    const videoId = extractVideoId(input);
+
+    $("errorBox").style.display = "none";
+
+    if (!videoId) {
+
+        $("errorBox").textContent =
+            "Please enter a valid YouTube video URL, Shorts URL or video ID.";
+
+        $("errorBox").style.display = "block";
+
+        return;
+
+    }
+
+    analyzing = true;
+
+    $("analyzeBtn").disabled = true;
+
+    $("analyzeBtn").textContent = "Analyzing...";
+
+    $("loader").style.display = "block";
+
+    $("dashboard").style.display = "none";
+
+    try {
+
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type": "application/json"
+
+            },
+
+            body: JSON.stringify({
+
+                url:
+                    `https://www.youtube.com/watch?v=${videoId}`
+
+            }),
+
+            signal: AbortSignal.timeout(120000)
+
+        });
+
+        const raw = await response.text();
+
+        let data;
+
+        try {
+
+            data = JSON.parse(raw);
+
+        } catch {
+
+            throw new Error(
+                "The backend returned an invalid response. Please try again."
+            );
+
+        }
+
+        if (
+
+            !response.ok ||
+
+            data.success === false ||
+
+            data.error
+
+        ) {
+
+            throw new Error(
+
+                data.error ||
+
+                data.message ||
+
+                `Request failed (${response.status})`
+
+            );
+
+        }
+
+        updateDashboard(data,videoId);
+
+        $("apiStatus").textContent = "Backend online";
+
+        $("statusDot").className = "status-dot online";
+
+    } catch (error) {
+
+        let message = error.message;
+
+        if (
+
+            error.name === "TimeoutError" ||
+
+            error.name === "AbortError"
+
+        ) {
+
+            message =
+                "The request timed out. The Render backend may be starting. Please try again.";
+
+        } else if (error instanceof TypeError) {
+
+            message =
+                "Unable to connect to the backend. Check your internet connection, Render deployment and CORS configuration.";
+
+        }
+
+        $("errorBox").textContent = message;
+
+        $("errorBox").style.display = "block";
+
+    } finally {
+
+        analyzing = false;
+
+        $("loader").style.display = "none";
+
+        $("analyzeBtn").disabled = false;
+
+        $("analyzeBtn").textContent = "Analyze Video →";
+
+    }
+
+}
+
+
+// =========================================
+// SEARCH FORM
+// =========================================
+
+$("searchForm").addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    analyzeVideo();
+
+});
+
+$("exampleBtn").addEventListener("click", () => {
+
+    $("videoUrl").value =
+        "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+    analyzeVideo();
+
+});
+
+
+// =========================================
+// SIDEBAR NAVIGATION
+// =========================================
+
+document.querySelectorAll(".nav-link").forEach(link => {
+
+    link.addEventListener("click", () => {
+
+        document.querySelectorAll(".nav-link")
+            .forEach(item => item.classList.remove("active"));
+
+        link.classList.add("active");
+
+    });
+
+});
+
 </script>
+
+</body>
+</html>
