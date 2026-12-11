@@ -1,12 +1,39 @@
 {
-  "name": "tubegrow-api",
-  "private": true,
-  "version": "1.0.0",
+  "name": "tubegrow-backend",
+  "version": "2.0.0",
+  "description": "TubeGrow YouTube creator analytics API with audience sentiment analysis, comment retrieval, caching and rate limiting.",
   "type": "module",
+  "main": "server.js",
+  "private": true,
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js",
+    "test": "node --test"
   },
   "engines": {
-    "node": ">=18"
-  }
+    "node": "24.x"
+  },
+  "author": "Prakash Alagundagi",
+  "keywords": [
+    "youtube",
+    "youtube-data-api",
+    "youtube-analytics",
+    "sentiment-analysis",
+    "comment-analysis",
+    "creator-tools",
+    "audience-insights",
+    "nodejs",
+    "rest-api",
+    "tubegrow"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prakashalagundagi/TubeGrow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/prakashalagundagi/TubeGrow/issues"
+  },
+  "homepage": "https://prakashalagundagi.github.io/TubeGrow/",
+  "dependencies": {}
 }
