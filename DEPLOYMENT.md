@@ -1,355 +1,695 @@
-# TubeGrow Deployment Guide
+# 🚀 TubeGrow Deployment Guide
 
-This guide will help you deploy the TubeGrow application to production using Docker and Docker Compose.
+This guide explains how to deploy TubeGrow using GitHub Pages,
+Render, Docker, or a local development environment.
 
-## Prerequisites
+---
 
-- Docker and Docker Compose installed
-- MongoDB (if not using Docker)
-- Node.js 18+ (for local development)
-- YouTube Data API key
-- Stripe and/or Razorpay account (for payments)
-- Domain name (for production)
+## 1. System Architecture
 
-## Environment Variables
-
-### Backend Environment Variables
-
-Create a `.env` file in the `backend` directory:
-
-```env
-# Server Configuration
-NODE_ENV=production
-PORT=5000
-
-# Database
-MONGODB_URI=mongodb://localhost:27017/tubegrow
-
-# JWT Configuration
-JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
-JWT_EXPIRE=7d
-
-# YouTube API
-YOUTUBE_API_KEY=your-youtube-data-api-key
-
-# Email Configuration
-EMAIL_HOST=smtp.gmail.com
-EMAIL_PORT=587
-EMAIL_USER=your-email@gmail.com
-EMAIL_PASS=your-app-password
-
-# Payment Configuration
-STRIPE_SECRET_KEY=sk_live_your-stripe-secret-key
-STRIPE_PUBLISHABLE_KEY=pk_live_your-stripe-publishable-key
-RAZORPAY_KEY_ID=your-razorpay-key-id
-RAZORPAY_KEY_SECRET=your-razorpay-key-secret
-
-# Frontend URL
-FRONTEND_URL=https://yourdomain.com
-
-# Rate Limiting
-RATE_LIMIT_WINDOW_MS=900000
-RATE_LIMIT_MAX_REQUESTS=100
+```mermaid
+flowchart LR
+    A[User] --> B[GitHub Pages Frontend]
+    B --> C[Render Backend API]
+    C --> D[YouTube Data API v3]
+    D --> C
+    C --> B
+    B --> E[Audience Analytics Dashboard]
 ```
 
-### Frontend Environment Variables
+### Technology Stack
 
-Create a `.env` file in the `frontend` directory:
+| Component | Technology |
+|---|---|
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Node.js 24 LTS |
+| API | YouTube Data API v3 |
+| Frontend Hosting | GitHub Pages |
+| Backend Hosting | Render |
+| Containerization | Docker |
+| Web Server | Nginx |
+| CI/CD | GitHub Actions |
+| Caching | In-memory cache |
 
-```env
-REACT_APP_API_URL=https://yourdomain.com/api
-```
+---
 
-## Quick Start with Docker Compose
+## 2. Production URLs
 
-1. Clone the repository:
+| Service | URL |
+|---|---|
+| Website | https://prakashalagundagi.github.io/TubeGrow/ |
+| Backend | https://tubegrow.onrender.com |
+| Health Check | https://tubegrow.onrender.com/health |
+| Analysis API | https://tubegrow.onrender.com/api/analyze |
+
+---
+
+## 3. Prerequisites
+
+Before deployment, ensure you have:
+
+- GitHub account
+- Render account
+- Google Cloud account
+- YouTube Data API v3 key
+- Node.js 24 LTS for local development
+- Git installed
+- Docker installed if using container deployment
+
+---
+
+## 4. Generate a YouTube API Key
+
+1. Open Google Cloud Console.
+
+   https://console.cloud.google.com/
+
+2. Create a new project.
+3. Navigate to APIs & Services.
+4. Open the API Library.
+5. Search for YouTube Data API v3.
+6. Enable the API.
+7. Navigate to Credentials.
+8. Select Create Credentials.
+9. Select API Key.
+10. Restrict the key to YouTube Data API v3.
+
+> Never expose the API key in frontend JavaScript,
+> public repositories, screenshots, or application logs.
+
+---
+
+## 5. Clone the Repository
+
 ```bash
-git clone <repository-url>
-cd tubegrow
+git clone https://github.com/prakashalagundagi/TubeGrow.git
+
+cd TubeGrow
 ```
 
-2. Update environment variables in `docker-compose.yml`
+### Project Structure
 
-3. Start the application:
-```bash
-docker-compose up -d
+```text
+TubeGrow/
+├── .github/
+│   └── workflows/
+│       └── static.yml
+├── backend/
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
+├── frontend/
+│   └── index.html
+├── .gitignore
+├── docker-compose.yml
+├── index.html
+├── DEPLOYMENT.md
+└── README.md
 ```
 
-4. Access the application:
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:5000
-- MongoDB: localhost:27017
+---
 
-## Manual Deployment
+## 6. Environment Configuration
 
-### Backend Deployment
+Navigate to the backend directory.
 
-1. Navigate to the backend directory:
 ```bash
 cd backend
 ```
 
-2. Install dependencies:
+### Windows PowerShell
+
+```powershell
+Copy-Item .env.example .env
+```
+
+### Linux or macOS
+
 ```bash
-npm install --production
+cp .env.example .env
 ```
 
-3. Create and configure `.env` file
+Update the `.env` file:
 
-4. Start the application:
-```bash
-npm start
+```env
+PORT=5000
+
+YOUTUBE_API_KEY=your_private_api_key
+
+FRONTEND_URL=http://localhost:8080,http://127.0.0.1:8080
+
+MAX_COMMENTS=500
 ```
 
-### Frontend Deployment
-
-1. Navigate to the frontend directory:
-```bash
-cd frontend
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-3. Create and configure `.env` file
-
-4. Build the application:
-```bash
-npm run build
-```
-
-5. Serve with a web server (nginx, apache, etc.)
-
-## Production Deployment Options
-
-### Option 1: Docker Compose (Recommended)
-
-Use the provided `docker-compose.yml` for easy deployment with all services.
-
-### Option 2: Cloud Platforms
-
-#### Heroku
-1. Create a `Procfile` in the backend:
-```
-web: npm start
-```
-
-2. Deploy to Heroku:
-```bash
-heroku create tubegrow-api
-git push heroku main
-```
-
-#### Vercel (Frontend)
-1. Install Vercel CLI:
-```bash
-npm i -g vercel
-```
-
-2. Deploy frontend:
-```bash
-cd frontend
-vercel --prod
-```
-
-#### AWS ECS
-1. Build and push Docker images to ECR
-2. Create ECS task definitions
-3. Deploy using ECS service
-
-#### DigitalOcean App Platform
-1. Connect GitHub repository
-2. Configure environment variables
-3. Deploy automatically
-
-### Option 3: Traditional VPS
-
-1. Set up a VPS (Ubuntu 20.04+ recommended)
-2. Install Docker and Docker Compose
-3. Follow Docker Compose deployment steps
-4. Set up nginx reverse proxy
-5. Configure SSL certificate (Let's Encrypt)
-
-## SSL/HTTPS Setup
-
-### Using Nginx
-
-1. Install certbot:
-```bash
-sudo apt install certbot python3-certbot-nginx
-```
-
-2. Obtain SSL certificate:
-```bash
-sudo certbot --nginx -d yourdomain.com
-```
-
-3. Auto-renewal:
-```bash
-sudo crontab -e
-```
-Add:
-```
-0 12 * * * /usr/bin/certbot renew --quiet
-```
-
-## Database Setup
-
-### MongoDB Atlas (Cloud)
-
-1. Create a free MongoDB Atlas account
-2. Create a cluster
-3. Get connection string
-4. Update `MONGODB_URI` in environment variables
-
-### Self-hosted MongoDB
-
-1. Install MongoDB:
-```bash
-wget -qO - https://www.mongodb.org/static/pgp/server-6.0.asc | sudo apt-key add -
-echo "deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu focal/mongodb-org/6.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-6.0.list
-sudo apt-get update
-sudo apt-get install -y mongodb-org
-```
-
-2. Start and enable MongoDB:
-```bash
-sudo systemctl start mongod
-sudo systemctl enable mongod
-```
-
-## Monitoring and Logging
-
-### Application Monitoring
-
-1. Set up health checks in Docker Compose
-2. Use application monitoring tools (New Relic, DataDog)
-3. Set up alerting for errors and downtime
-
-### Log Management
-
-1. Configure centralized logging
-2. Use ELK stack or similar
-3. Set up log rotation
-
-## Backup Strategy
-
-### Database Backups
-
-1. MongoDB Atlas: Enable automatic backups
-2. Self-hosted: Create backup scripts
-```bash
-mongodump --uri="mongodb://user:pass@localhost:27017/tubegrow" --out=/backup/$(date +%Y%m%d)
-```
-
-### File Backups
-
-1. Backup application code
-2. Backup configuration files
-3. Store backups in multiple locations
-
-## Performance Optimization
-
-### Backend
-
-1. Enable caching (Redis)
-2. Optimize database queries
-3. Use CDN for static assets
-4. Implement rate limiting
-
-### Frontend
-
-1. Enable code splitting
-2. Optimize images
-3. Use service workers
-4. Implement lazy loading
-
-## Security Best Practices
-
-1. Use environment variables for secrets
-2. Enable HTTPS everywhere
-3. Implement rate limiting
-4. Regular security updates
-5. Use firewalls
-6. Monitor for suspicious activity
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Database connection failed**
-   - Check MongoDB connection string
-   - Verify MongoDB is running
-   - Check network connectivity
-
-2. **API requests failing**
-   - Check CORS configuration
-   - Verify API endpoints
-   - Check authentication tokens
-
-3. **Frontend not loading**
-   - Check build process
-   - Verify static file serving
-   - Check browser console for errors
-
-### Health Checks
-
-Backend health check endpoint:
-```bash
-curl http://localhost:5000/api/health
-```
-
-### Logs
-
-View Docker logs:
-```bash
-docker-compose logs -f backend
-docker-compose logs -f frontend
-```
-
-## Scaling
-
-### Horizontal Scaling
-
-1. Load balance multiple backend instances
-2. Use database connection pooling
-3. Implement session affinity if needed
-
-### Vertical Scaling
-
-1. Increase server resources
-2. Optimize application performance
-3. Monitor resource usage
-
-## Maintenance
-
-### Regular Tasks
-
-1. Update dependencies
-2. Security patches
-3. Database maintenance
-4. Log cleanup
-5. Performance monitoring
-
-### Update Process
-
-1. Backup current version
-2. Update code
-3. Run migrations if needed
-4. Test thoroughly
-5. Deploy to production
-6. Monitor for issues
-
-## Support
-
-For issues and questions:
-1. Check the documentation
-2. Review error logs
-3. Check GitHub issues
-4. Contact support team
+### Environment Variables
+
+| Variable | Description | Default |
+|---|---|---|
+| PORT | Backend server port | 5000 |
+| YOUTUBE_API_KEY | Private YouTube API key | Required |
+| FRONTEND_URL | Allowed frontend origins | GitHub Pages origin |
+| MAX_COMMENTS | Maximum sampled comments | 500 |
+
+The `.env` file must never be committed to GitHub.
 
 ---
 
-**Note**: This deployment guide covers the most common scenarios. Adjust based on your specific requirements and infrastructure.
+## 7. Local Development
+
+### Start the Backend
+
+```bash
+cd backend
+
+npm install
+
+npm start
+```
+
+Expected terminal output:
+
+```text
+TubeGrow API v2.0
+Server running on port 5000
+YouTube API configured: true
+Maximum comments: 500
+Response caching: Enabled
+Rate limiting: Enabled
+```
+
+### Start the Frontend
+
+Open a second terminal from the project root.
+
+```bash
+cd frontend
+
+python -m http.server 8080
+```
+
+Python must be installed to use this command.
+
+Open:
+
+```text
+http://localhost:8080
+```
+
+### Local Services
+
+| Service | Address |
+|---|---|
+| Frontend | http://localhost:8080 |
+| Backend | http://localhost:5000 |
+| Health Check | http://localhost:5000/health |
+
+---
+
+## 8. Render Backend Deployment
+
+Open:
+
+https://dashboard.render.com/
+
+### Create a Web Service
+
+1. Sign in to Render.
+2. Select New Web Service.
+3. Connect your GitHub account.
+4. Select the TubeGrow repository.
+5. Configure the service using the following settings.
+
+| Setting | Value |
+|---|---|
+| Name | tubegrow |
+| Runtime | Node |
+| Branch | master |
+| Root Directory | backend |
+| Build Command | npm install |
+| Start Command | npm start |
+| Region | Singapore |
+| Instance Type | Free or preferred plan |
+| Health Check Path | /health |
+
+### Configure Environment Variables
+
+Add these variables in the Render Environment section:
+
+```env
+YOUTUBE_API_KEY=your_private_api_key
+
+FRONTEND_URL=https://prakashalagundagi.github.io
+
+MAX_COMMENTS=500
+```
+
+Render automatically provides the production PORT.
+
+Do not include `/TubeGrow/` in FRONTEND_URL because
+CORS requires an origin rather than a complete website path.
+
+Save the configuration and deploy the service.
+
+### Verify Deployment
+
+Open:
+
+https://tubegrow.onrender.com/health
+
+Expected response includes:
+
+```json
+{
+  "status": "online",
+  "service": "TubeGrow API",
+  "version": "2.0.0",
+  "apiConfigured": true,
+  "endpoint": "/api/analyze",
+  "method": "POST",
+  "maxComments": 500,
+  "cacheEnabled": true
+}
+```
+
+Additional runtime fields may also be returned.
+
+---
+
+## 9. GitHub Pages Frontend Deployment
+
+Open the repository settings:
+
+https://github.com/prakashalagundagi/TubeGrow/settings/pages
+
+### Configure GitHub Pages
+
+1. Navigate to Settings.
+2. Select Pages.
+3. Under Build and deployment, select GitHub Actions.
+4. Ensure `.github/workflows/static.yml` exists.
+5. Remove the redundant Jekyll deployment workflow.
+6. Push or commit the frontend changes to master.
+
+The GitHub Actions workflow automatically:
+
+- Checks out the repository.
+- Validates frontend files.
+- Creates the public deployment directory.
+- Copies frontend assets.
+- Uploads the Pages artifact.
+- Deploys the website.
+
+Only public frontend files are included in the Pages artifact.
+
+### Production Website
+
+https://prakashalagundagi.github.io/TubeGrow/
+
+---
+
+## 10. Frontend API Configuration
+
+The frontend automatically selects the backend based on
+the current hostname.
+
+```javascript
+const API_BASE = ["localhost", "127.0.0.1"]
+    .includes(window.location.hostname)
+    ? "http://localhost:5000"
+    : "https://tubegrow.onrender.com";
+
+const API_URL = `${API_BASE}/api/analyze`;
+```
+
+The backend URL is public by design.
+
+The YouTube API key must remain on the backend.
+
+---
+
+## 11. Docker Deployment
+
+Ensure Docker and Docker Compose are installed.
+
+Create `backend/.env` with a valid YouTube API key before
+starting the containers.
+
+### Start Containers
+
+```bash
+docker compose up -d
+```
+
+### Check Container Status
+
+```bash
+docker compose ps
+```
+
+### View Backend Logs
+
+```bash
+docker compose logs -f backend
+```
+
+### View Frontend Logs
+
+```bash
+docker compose logs -f frontend
+```
+
+### Restart Services
+
+```bash
+docker compose restart
+```
+
+### Stop Services
+
+```bash
+docker compose down
+```
+
+### Docker Architecture
+
+```mermaid
+flowchart LR
+    A[Browser] --> B[Nginx Frontend]
+    A --> C[Node.js Backend]
+    C --> D[YouTube Data API]
+    D --> C
+    C --> A
+```
+
+| Container | Port |
+|---|---|
+| tubegrow-frontend | 8080 |
+| tubegrow-backend | 5000 |
+
+Docker is optional for the hosted production deployment.
+
+---
+
+## 12. API Documentation
+
+### Health Check
+
+```http
+GET /health
+```
+
+Alternative health endpoints:
+
+```http
+GET /
+GET /api/health
+```
+
+### Analyze Video
+
+```http
+POST /api/analyze
+Content-Type: application/json
+```
+
+### Request Body
+
+```json
+{
+  "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+}
+```
+
+Supported inputs include:
+
+- Standard YouTube video URLs
+- YouTube Shorts URLs
+- Shortened youtu.be URLs
+- YouTube embed URLs
+- YouTube live video URLs
+- Valid 11-character video IDs
+
+### Example Response
+
+The following response contains illustrative values.
+
+```json
+{
+  "success": true,
+  "videoId": "dQw4w9WgXcQ",
+  "metadata": {
+    "title": "Example Video",
+    "channelTitle": "Example Channel",
+    "views": 100000,
+    "likes": 5000,
+    "commentCount": 500,
+    "engagementRate": 5.5
+  },
+  "comments": [],
+  "sampledCommentCount": 0,
+  "commentWarning": "",
+  "cached": false
+}
+```
+
+Actual video statistics and comment data vary.
+
+---
+
+## 13. API Testing
+
+### PowerShell
+
+```powershell
+$body = @{
+    url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+    -Uri "https://tubegrow.onrender.com/api/analyze" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body $body
+```
+
+### Linux or macOS
+
+```bash
+curl -X POST \
+  https://tubegrow.onrender.com/api/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ"}'
+```
+
+### Test CORS Configuration
+
+```bash
+curl -i -X OPTIONS \
+  https://tubegrow.onrender.com/api/analyze \
+  -H "Origin: https://prakashalagundagi.github.io" \
+  -H "Access-Control-Request-Method: POST" \
+  -H "Access-Control-Request-Headers: content-type"
+```
+
+Expected response headers include:
+
+```http
+HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: https://prakashalagundagi.github.io
+Access-Control-Allow-Methods: GET, POST, OPTIONS
+Access-Control-Allow-Headers: Content-Type
+```
+
+---
+
+## 14. Performance and Resource Protection
+
+TubeGrow includes the following backend protections.
+
+| Feature | Configuration |
+|---|---|
+| Response cache | 10 minutes |
+| Maximum cached videos | 100 |
+| Rate limit | 10 requests/minute per detected IP |
+| Concurrent unique analyses | 5 |
+| Maximum sampled comments | 500 |
+| Maximum request body | 8 KB |
+| YouTube request timeout | 12 seconds |
+| Duplicate request handling | Shared pending request |
+| Memory cleanup | Every 60 seconds |
+
+These protections operate in memory and reset when the
+backend restarts.
+
+They reduce unnecessary API requests but do not guarantee
+protection against all forms of API abuse.
+
+---
+
+## 15. Security Best Practices
+
+- Keep the YouTube API key on the backend.
+- Never commit the `.env` file.
+- Restrict the API key to YouTube Data API v3.
+- Configure approved frontend origins.
+- Validate incoming YouTube URLs.
+- Limit incoming request sizes.
+- Apply API rate limiting.
+- Avoid logging private credentials.
+- Render comments using safe text-based DOM methods.
+- Sanitize exported CSV values.
+- Monitor YouTube API quota usage.
+- Rotate compromised API keys immediately.
+
+CORS is a browser security mechanism and is not a substitute
+for authentication or comprehensive API abuse protection.
+
+---
+
+## 16. Troubleshooting
+
+### Backend Not Responding
+
+Check the health endpoint:
+
+```text
+https://tubegrow.onrender.com/health
+```
+
+Review the Render deployment logs and confirm that
+the start command is `npm start`.
+
+### API Key Missing
+
+Confirm that the following environment variable exists:
+
+```env
+YOUTUBE_API_KEY=your_private_api_key
+```
+
+The health endpoint should return:
+
+```json
+{
+  "apiConfigured": true
+}
+```
+
+### CORS Error
+
+Verify the production frontend origin:
+
+```env
+FRONTEND_URL=https://prakashalagundagi.github.io
+```
+
+Redeploy the backend after updating environment variables.
+
+### YouTube API Quota Exceeded
+
+- Check Google Cloud Console quota usage.
+- Avoid repeated unnecessary requests.
+- Reduce MAX_COMMENTS if appropriate.
+- Wait for the quota to reset.
+
+### Comments Disabled
+
+Some YouTube videos disable comments.
+
+TubeGrow can still display available video metadata
+and performance statistics.
+
+### GitHub Pages 404 Error
+
+- Verify GitHub Pages is configured to use GitHub Actions.
+- Confirm the root index.html exists.
+- Confirm frontend/index.html exists.
+- Check the latest GitHub Actions deployment.
+- Ensure static.yml is the only Pages deployment workflow.
+
+### Slow First Request
+
+Render free services may become inactive after periods
+without traffic.
+
+The first request may take longer while the backend starts.
+
+### Docker Backend Unavailable
+
+```bash
+docker compose ps
+
+docker compose logs backend
+```
+
+Verify that `backend/.env` exists and contains a valid API key.
+
+---
+
+## 17. Deployment Checklist
+
+- [ ] YouTube Data API v3 enabled
+- [ ] Private API key configured
+- [ ] Environment variables configured
+- [ ] Backend deployed successfully
+- [ ] Health endpoint responding
+- [ ] Frontend API URL configured
+- [ ] GitHub Actions workflow successful
+- [ ] GitHub Pages website accessible
+- [ ] CORS configuration verified
+- [ ] Video analysis tested
+- [ ] Sentiment dashboard tested
+- [ ] Comment filtering tested
+- [ ] CSV export tested
+- [ ] Mobile responsiveness verified
+- [ ] No private credentials committed
+
+---
+
+## 18. Known Limitations
+
+- Sentiment analysis is rule-based and primarily English-focused.
+- Sarcasm and multilingual comments may be classified incorrectly.
+- Analysis is limited to sampled top-level comments.
+- Keyword frequency does not represent global YouTube trends.
+- Relevance-based comment sampling may introduce bias.
+- YouTube API quota restrictions apply.
+- Render free services may experience cold starts.
+- In-memory caching is not persistent.
+- Public video statistics are not equivalent to private
+  YouTube Studio analytics.
+
+---
+
+## 19. Future Improvements
+
+- Multilingual sentiment analysis
+- Machine learning-based sentiment classification
+- Competitor video comparison
+- Channel-level analytics
+- Persistent analytics history
+- Advanced SEO recommendations
+- Authentication and user accounts
+- Distributed caching
+- Automated backend testing
+- Downloadable analytics reports
+
+---
+
+## 20. Developer
+
+**Prakash Alagundagi**
+
+- GitHub: https://github.com/prakashalagundagi
+- Portfolio: https://prakashalagundagi.github.io/My-Website-/
+- Project: https://github.com/prakashalagundagi/TubeGrow
+
+---
+
+<div align="center">
+
+### Built for YouTube Creators
+
+**TubeGrow — Turn Audience Feedback Into Actionable Insights**
+
+</div>
