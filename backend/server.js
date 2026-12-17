@@ -70,7 +70,7 @@ const MAX_COMMENTS = Math.min(
 
     Math.max(
         1,
-        Number(process.env.MAX_COMMENTS) || 500
+        Math.floor(Number(process.env.MAX_COMMENTS) || 500)
     )
 
 );
@@ -1089,6 +1089,105 @@ async function getAnalysis(videoId) {
 // HTTP SERVER
 // ==========================================
 
+// Extended creator analytics (public YouTube data only).
+function requireKey() {
+    if (!YOUTUBE_API_KEY) throw new ApiError("YouTube API key is missing.", 503, "MISSING_API_KEY");
+}
+
+function publicVideo(item) {
+    const sn = item.snippet || {}, st = item.statistics || {};
+    const number = v => v == null ? null : Number(v);
+    const views = number(st.viewCount), likes = number(st.likeCount), comments = number(st.commentCount);
+    const engagementRate = views > 0 && likes !== null && comments !== null
+        ? Number(((likes + comments) / views * 100).toFixed(2)) : null;
+    return { videoId: item.id, title: sn.title, channelTitle: sn.channelTitle,
+        channelId: sn.channelId, publishedAt: sn.publishedAt,
+        thumbnail: sn.thumbnails?.high?.url || sn.thumbnails?.default?.url || "",
+        views, likes, commentCount: comments, engagementRate,
+        duration: item.contentDetails?.duration || "" };
+}
+
+async function cachedTool(key, task) {
+    requireKey();
+    const hit = getCached(key);
+    if (hit) return { ...hit, cached: true };
+    if (pendingRequests.has(key)) return { ...await pendingRequests.get(key), cached: false };
+    if (activeRequests >= MAX_CONCURRENT_REQUESTS)
+        throw new ApiError("Server is busy. Try again shortly.", 503, "SERVER_BUSY");
+    activeRequests++;
+    const promise = Promise.resolve().then(task);
+    pendingRequests.set(key, promise);
+    try {
+        const result = await promise;
+        setCache(key, result);
+        return { ...result, cached: false };
+    } finally {
+        activeRequests--;
+        pendingRequests.delete(key);
+    }
+}
+
+async function channelAnalytics(body) {
+    const input = String(body.channelId || body.handle || body.url || "").trim();
+    let id = input, handle = input;
+    if (/^https?:\/\//i.test(input)) {
+        let url;
+        try { url = new URL(input); } catch { throw new ApiError("Invalid channel URL.", 400); }
+        if (!["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname))
+            throw new ApiError("Invalid YouTube channel URL.", 400);
+        const parts = url.pathname.split("/").filter(Boolean);
+        id = parts[0] === "channel" ? parts[1] || "" : "";
+        handle = parts[0] || "";
+    }
+    const params = /^UC[A-Za-z0-9_-]{22}$/.test(id) ? { id }
+        : /^@[\p{L}\p{N}_.-]{1,100}$/u.test(handle) ? { forHandle: handle } : null;
+    if (!params) throw new ApiError("Provide a channel ID, @handle or matching YouTube channel URL.", 400, "INVALID_CHANNEL");
+    return cachedTool("channel:" + JSON.stringify(params), async () => {
+        const data = await youtubeRequest("channels", { part: "snippet,statistics,contentDetails", ...params });
+        const item = data.items?.[0];
+        if (!item) throw new ApiError("Channel not found.", 404, "CHANNEL_NOT_FOUND");
+        const sn = item.snippet || {}, st = item.statistics || {};
+        return { success: true, channel: { channelId: item.id, title: sn.title,
+            description: sn.description, publishedAt: sn.publishedAt, country: sn.country || null,
+            thumbnail: sn.thumbnails?.high?.url || "", views: Number(st.viewCount || 0),
+            subscribers: st.hiddenSubscriberCount || st.subscriberCount == null ? null : Number(st.subscriberCount),
+            hiddenSubscriberCount: Boolean(st.hiddenSubscriberCount), videoCount: Number(st.videoCount || 0),
+            uploadsPlaylistId: item.contentDetails?.relatedPlaylists?.uploads || null },
+            note: "Public lifetime statistics; subscriber counts may be rounded or hidden." };
+    });
+}
+
+async function compareVideos(body) {
+    const inputs = body.urls || body.videoIds;
+    if (!Array.isArray(inputs) || inputs.length < 2 || inputs.length > 5)
+        throw new ApiError("Provide 2 to 5 video URLs or IDs.", 400, "INVALID_COMPARISON");
+    const ids = inputs.map(getVideoId);
+    if (ids.some(id => !id) || new Set(ids).size !== ids.length)
+        throw new ApiError("Provide distinct valid video IDs.", 400, "INVALID_COMPARISON");
+    return cachedTool("compare:" + ids.join(","), async () => {
+        const data = await youtubeRequest("videos", { part: "snippet,statistics,contentDetails", id: ids.join(",") });
+        const byId = new Map((data.items || []).map(item => [item.id, publicVideo(item)]));
+        return { success: true, videos: ids.filter(id => byId.has(id)).map(id => byId.get(id)),
+            unavailableVideoIds: ids.filter(id => !byId.has(id)),
+            note: "Lifetime public metrics; differences in video age and audience size affect comparisons." };
+    });
+}
+
+async function trendingVideos(query) {
+    const regionCode = String(query.get("region") || "IN").toUpperCase();
+    const videoCategoryId = query.get("category") || "0";
+    const maxResults = Number(query.get("limit") || 10);
+    if (!/^[A-Z]{2}$/.test(regionCode) || !/^\d{1,4}$/.test(videoCategoryId) ||
+        !Number.isInteger(maxResults) || maxResults < 1 || maxResults > 50)
+        throw new ApiError("Invalid region, category or limit (1–50).", 400, "INVALID_FILTER");
+    return cachedTool(`popular:${regionCode}:${videoCategoryId}:${maxResults}`, async () => {
+        const data = await youtubeRequest("videos", { part: "snippet,statistics,contentDetails",
+            chart: "mostPopular", regionCode, videoCategoryId, maxResults });
+        return { success: true, regionCode, videoCategoryId, videos: (data.items || []).map(publicVideo),
+            note: "YouTube mostPopular chart, not a comprehensive trending feed." };
+    });
+}
+
 const server = http.createServer(async (req, res) => {
 
     const startedAt = Date.now();
@@ -1145,7 +1244,8 @@ const server = http.createServer(async (req, res) => {
 
                 service: "TubeGrow API",
 
-                version: "2.0.0",
+                version: "3.0.0",
+                endpoints: ["/api/analyze", "/api/channel", "/api/compare", "/api/trending"],
 
                 apiConfigured: Boolean(YOUTUBE_API_KEY),
 
@@ -1231,6 +1331,22 @@ const server = http.createServer(async (req, res) => {
 
             return sendJson(req, res, 200, result);
 
+        }
+
+        const extendedRoutes = {
+            "/api/channel": "POST",
+            "/api/compare": "POST",
+            "/api/trending": "GET"
+        };
+        if (Object.hasOwn(extendedRoutes, pathname)) {
+            const method = extendedRoutes[pathname];
+            if (req.method !== method) return sendJson(req, res, 405,
+                { success: false, error: `Use ${method} ${pathname}.` }, { Allow: `${method}, OPTIONS` });
+            checkRateLimit(req);
+            const result = pathname === "/api/channel" ? await channelAnalytics(await readBody(req))
+                : pathname === "/api/compare" ? await compareVideos(await readBody(req))
+                : await trendingVideos(new URL(req.url, "http://localhost").searchParams);
+            return sendJson(req, res, 200, result);
         }
 
         // ==================================
@@ -1321,7 +1437,7 @@ server.listen(PORT, "0.0.0.0", () => {
 
     console.log("====================================");
 
-    console.log("TubeGrow API v2.0");
+    console.log("TubeGrow API v3.0");
 
     console.log(`Server running on port ${PORT}`);
 
