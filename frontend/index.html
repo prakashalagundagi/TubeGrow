@@ -795,6 +795,18 @@ a {
     }
 }
 
+
+.sidebar { overflow-y: auto; }
+.seo-layout { display:grid; grid-template-columns: 1fr 2fr; gap:25px; align-items:center; }
+.seo-ring { width:170px; height:170px; margin:15px auto; border-radius:50%; background:var(--border); display:grid; place-items:center; }
+.seo-ring .donut-center { width:138px; height:138px; }
+.seo-rating { text-align:center; font-weight:700; font-size:14px; }
+.seo-note { font-size:12px; color:var(--muted); line-height:1.7; margin-top:15px; }
+.seo-recommendation { padding:12px; margin:8px 0; border:1px solid var(--border); border-left:4px solid var(--primary); border-radius:8px; font-size:13px; line-height:1.6; }
+.seo-tags { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.seo-tag { background:rgba(99,102,241,.1); color:var(--primary); padding:7px 12px; border-radius:20px; font-size:12px; overflow-wrap:anywhere; }
+@media(max-width:700px) { .seo-layout { grid-template-columns:1fr; } }
+
 </style>
 </head>
 
@@ -829,6 +841,8 @@ a {
         ◷ &nbsp; Analysis History
     </a>
 
+    <div class="nav-title">CREATOR INTELLIGENCE</div>
+    <a href="#seoAnalyzer" class="nav-link">◎ &nbsp; SEO Analyzer</a>
     <div class="nav-title">RESOURCES</div>
 
     <a class="nav-link"
@@ -1110,6 +1124,26 @@ a {
                     Analyze a video to generate audience insights.
                 </div>
 
+            </div>
+
+            
+            <div class="section-title" id="seoAnalyzer">
+                <h2>Video SEO Analyzer</h2><span>Metadata quality estimate</span>
+            </div>
+            <div class="card">
+                <h3 class="card-title">SEO Performance Score</h3>
+                <p class="card-subtitle">Review metadata and discover optimization opportunities.</p>
+                <div class="seo-layout">
+                    <div><div class="seo-ring" id="seoScoreRing"><div class="donut-center"><strong id="seoScore">—</strong><span>OUT OF 100</span></div></div><p class="seo-rating" id="seoRating">Not analyzed</p></div>
+                    <div id="seoFactors"></div>
+                </div>
+                <h3 class="card-title" style="margin-top:24px">Optimization Recommendations</h3>
+                <div id="seoRecommendations"></div>
+                <h3 class="card-title" style="margin-top:24px">Existing Video Tags</h3>
+                <div class="seo-tags" id="seoTags"></div>
+                <h3 class="card-title" style="margin-top:24px">Audience Keywords to Review</h3>
+                <div class="seo-tags" id="seoSuggestedTags"></div>
+                <p class="seo-note">Custom metadata heuristic, not an official YouTube ranking score. Missing data is excluded from the score. Audience keywords are not search-volume estimates. Use only relevant tags and hashtags.</p>
             </div>
 
             <div class="section-title" id="comments">
@@ -2208,6 +2242,67 @@ renderHistory();
 // UPDATE DASHBOARD
 // =========================================
 
+
+// VIDEO SEO ANALYZER
+function analyzeSEO(metadata, keywords = []) {
+    const title = String(metadata.title || "").trim();
+    const hasDescription = typeof metadata.description === "string";
+    const description = hasDescription ? metadata.description.trim() : "";
+    const hasTags = Array.isArray(metadata.tags);
+    const tags = hasTags ? [...new Set(metadata.tags.map(String).map(t => t.trim()).filter(Boolean))] : [];
+    const words = text => new Set((text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []));
+    const tw = words(title), dw = words(description), gw = words(tags.join(" "));
+    const audience = keywords.map(k => String(k[0] || "").toLowerCase()).filter(Boolean).slice(0,8);
+    const match = set => audience.filter(w => set.has(w)).length;
+    const shared = audience.filter(w => tw.has(w) && dw.has(w)).length;
+    const hashtags = new Set(((title + " " + description).toLowerCase().match(/#[\p{L}\p{N}_]+/gu) || []));
+    const factors = [];
+    const recommendations = [];
+    const add = (name, score, max, available = true) => factors.push({name, score: available ? score : null, max});
+    const titleLength = [...title].length;
+    add("Title optimization", (titleLength >= 35 && titleLength <= 70 ? 15 : titleLength >= 20 && titleLength <= 100 ? 10 : titleLength ? 5 : 0) + (audience.length ? (match(tw) ? 10 : tw.size >= 4 ? 5 : 0) : 0), audience.length ? 25 : 15);
+    add("Description quality", (description.length >= 300 ? 15 : description.length >= 150 ? 10 : description.length >= 50 ? 5 : 0) + (description.length >= 150 ? 5 : 0) + (audience.length && match(dw) >= 2 ? 5 : 0), audience.length ? 25 : 20, hasDescription);
+    add("Tag relevance", (tags.length >= 5 ? 10 : tags.length ? 5 : 0) + Math.min(10,match(gw)*5), audience.length ? 20 : 10, hasTags);
+    add("Keyword consistency", Math.min(15,shared*5),15,hasDescription && audience.length > 0);
+    add("Hashtag usage", hashtags.size >= 1 && hashtags.size <= 5 ? 10 : hashtags.size <= 15 && hashtags.size > 0 ? 5 : 0,10,hasDescription);
+    add("Metadata completeness", Number(Boolean(title)) + Number(Boolean(description))*2 + Number(tags.length > 0) + Number(Boolean(metadata.thumbnail)), 5,hasDescription && hasTags && Boolean(metadata.thumbnail));
+    recommendations.push(titleLength >= 35 && titleLength <= 70 ? "Title is within the suggested length range." : "Review title length and keep it clear and descriptive.");
+    if (!hasDescription) recommendations.push("Description was not supplied by the API; description checks are unavailable.");
+    else if (description.length < 150) recommendations.push("Consider a more informative description if useful to viewers.");
+    if (!hasTags) recommendations.push("Tags were not supplied by the API; tag checks are unavailable.");
+    else if (!tags.length) recommendations.push("Optional: add relevant tags, especially alternate spellings.");
+    if (!audience.length) recommendations.push("No audience keywords available; keyword-based checks are excluded.");
+    else if (!shared && hasDescription) recommendations.push("Review relevant topic keywords for natural use in the title and description.");
+    if (hashtags.size > 5) recommendations.push("Review hashtags and remove unrelated ones.");
+    const available = factors.filter(f => f.score !== null);
+    const max = available.reduce((n,f) => n+f.max,0);
+    const score = max ? Math.round(100*available.reduce((n,f)=>n+f.score,0)/max) : 0;
+    return {score,max,factors,recommendations,tags,hasTags,suggested:audience.filter(w=>!gw.has(w))};
+}
+function renderSEO(metadata, keywords) {
+    const r = analyzeSEO(metadata,keywords);
+    const color = r.score >= 70 ? "#16a34a" : r.score >= 50 ? "#f59e0b" : "#ef4444";
+    $("seoScore").textContent = r.score;
+    $("seoRating").textContent = (r.score >= 85 ? "Excellent" : r.score >= 70 ? "Good" : "Needs review") + (r.max < 100 ? " · Partial data ("+r.max+"/100 points assessed)" : "");
+    $("seoScoreRing").style.background = `conic-gradient(${color} 0% ${r.score}%, var(--border) ${r.score}% 100%)`;
+    const box = $("seoFactors"); box.replaceChildren();
+    r.factors.forEach(f => {
+        const row = document.createElement("div"); row.className="keyword-row";
+        const info = document.createElement("div"); info.className="keyword-info";
+        const label = document.createElement("span"); label.textContent=f.name;
+        const value = document.createElement("span"); value.textContent=f.score === null ? "Unavailable" : `${f.score}/${f.max}`;
+        info.append(label,value);
+        const track=document.createElement("div"); track.className="progress-track";
+        const fill=document.createElement("div"); fill.className="progress-fill"; fill.style.width=`${f.score === null ? 0 : 100*f.score/f.max}%`;
+        track.append(fill); row.append(info,track); box.append(row);
+    });
+    const rec=$("seoRecommendations"); rec.replaceChildren();
+    r.recommendations.forEach(text=>{const el=document.createElement("div"); el.className="seo-recommendation"; el.textContent=text; rec.append(el);});
+    const renderTags=(id,items,empty)=>{const el=$(id);el.replaceChildren();if(!items.length){el.textContent=empty;return;}items.forEach(t=>{const tag=document.createElement("span");tag.className="seo-tag";tag.textContent=t;el.append(tag);});};
+    renderTags("seoTags",r.tags,r.hasTags ? "No tags present." : "Tags unavailable from API.");
+    renderTags("seoSuggestedTags",r.suggested,"No additional audience keywords available.");
+}
+
 function updateDashboard(data,videoId) {
 
     const metadata =
@@ -2305,6 +2400,7 @@ function updateDashboard(data,videoId) {
     renderKeywords(keywords);
 
     renderInsights(sentiment,keywords);
+    renderSEO({...metadata, title, thumbnail: metadata.thumbnail || $("thumbnail").src}, keywords);
 
     $("commentSearch").value = "";
 
