@@ -807,6 +807,12 @@ a {
 .seo-tag { background:rgba(99,102,241,.1); color:var(--primary); padding:7px 12px; border-radius:20px; font-size:12px; overflow-wrap:anywhere; }
 @media(max-width:700px) { .seo-layout { grid-template-columns:1fr; } }
 
+.title-input { width:100%; padding:13px; border:1px solid var(--border); border-radius:9px; background:var(--background); color:var(--text); margin:8px 0 12px; font:inherit; }
+.title-option { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-bottom:1px solid var(--border); }
+.title-option p { font-size:14px; overflow-wrap:anywhere; }
+.title-option small { display:block; color:var(--muted); margin-top:6px; }
+.sidebar { overflow-y:auto; }
+@media(max-width:500px){.title-option{align-items:flex-start; flex-direction:column;}}
 </style>
 </head>
 
@@ -843,6 +849,7 @@ a {
 
     <div class="nav-title">CREATOR INTELLIGENCE</div>
     <a href="#seoAnalyzer" class="nav-link">◎ &nbsp; SEO Analyzer</a>
+    <a href="#titleGenerator" class="nav-link">✎ &nbsp; Title Generator</a>
     <div class="nav-title">RESOURCES</div>
 
     <a class="nav-link"
@@ -1146,6 +1153,21 @@ a {
                 <p class="seo-note">Custom metadata heuristic, not an official YouTube ranking score. Missing data is excluded from the score. Audience keywords are not search-volume estimates. Use only relevant tags and hashtags.</p>
             </div>
 
+            <div class="section-title" id="titleGenerator"><h2>Smart SEO Title Generator</h2><span>Template-based suggestions</span></div>
+            <div class="card">
+                <h3 class="card-title">Create alternative video titles</h3>
+                <p class="card-subtitle">Edit your topic and choose a format that accurately reflects your video.</p>
+                <form id="titleForm">
+                    <label for="titleTopic">Video topic or main keyword</label>
+                    <input class="title-input" id="titleTopic" maxlength="100" required>
+                    <label for="titleStyle">Content format</label>
+                    <select class="title-input" id="titleStyle"><option value="general">General</option><option value="tutorial">Tutorial / guide</option><option value="review">Review</option><option value="comparison">Comparison</option></select>
+                    <button class="secondary-btn" type="submit">Generate Titles</button>
+                </form>
+                <p class="seo-note" id="titleStatus" role="status" aria-live="polite"></p>
+                <div id="titleResults"></div>
+                <p class="seo-note">Suggestions are rule-based, not AI-generated or validated against search volume. Choose only titles that match your actual content.</p>
+            </div>
             <div class="section-title" id="comments">
 
                 <h2>Audience Comments</h2>
@@ -2303,6 +2325,38 @@ function renderSEO(metadata, keywords) {
     renderTags("seoSuggestedTags",r.suggested,"No additional audience keywords available.");
 }
 
+// SMART TITLE GENERATOR
+function generateTitleOptions(topic, style) {
+    topic = String(topic).trim().replace(/\s+/g, " ");
+    if (!topic) return [];
+    const formats = {
+        general: [t=>t, t=>`${t} | An Overview`, t=>`Exploring ${t}`, t=>`${t}: A Closer Look`, t=>`Understanding ${t}`],
+        tutorial: [t=>`${t} | Step-by-Step Guide`, t=>`How to Get Started with ${t}`, t=>`${t} Explained for Beginners`, t=>`Learning ${t}: A Practical Guide`, t=>`${t} | Tutorial`],
+        review: [t=>`${t} | Review`, t=>`${t}: Pros and Cons`, t=>`${t} | A Detailed Look`, t=>`${t}: Is It Worth It?`, t=>`My Review of ${t}`],
+        comparison: [t=>`${t} | Comparison`, t=>`${t}: Key Differences`, t=>`Comparing ${t}`, t=>`${t}: Pros and Cons`, t=>`${t} | Which Is Right for You?`]
+    };
+    return [...new Set((formats[style] || formats.general).map(fn=>fn(topic)))].filter(t=>[...t].length<=100);
+}
+function renderTitleOptions() {
+    const options=generateTitleOptions($("titleTopic").value,$("titleStyle").value);
+    const box=$("titleResults"); box.replaceChildren();
+    $("titleStatus").textContent=options.length ? `${options.length} suggestions available` : "Enter a shorter topic to generate suggestions within 100 characters.";
+    options.forEach(title=>{
+        const row=document.createElement("div"); row.className="title-option";
+        const details=document.createElement("div");
+        const text=document.createElement("p"); text.textContent=title;
+        const count=document.createElement("small"); count.textContent=`${[...title].length}/100 characters`;
+        details.append(text,count);
+        const button=document.createElement("button"); button.type="button"; button.className="secondary-btn"; button.textContent="Copy";
+        button.addEventListener("click",async()=>{
+            try { await navigator.clipboard.writeText(title); $("titleStatus").textContent="Title copied."; }
+            catch { $("titleStatus").textContent="Clipboard unavailable. Select the title text and copy manually."; }
+        });
+        row.append(details,button); box.append(row);
+    });
+}
+$("titleForm").addEventListener("submit",event=>{event.preventDefault();renderTitleOptions();});
+
 function updateDashboard(data,videoId) {
 
     const metadata =
@@ -2401,6 +2455,8 @@ function updateDashboard(data,videoId) {
 
     renderInsights(sentiment,keywords);
     renderSEO({...metadata, title, thumbnail: metadata.thumbnail || $("thumbnail").src}, keywords);
+    $("titleTopic").value = [...title].slice(0,100).join("");
+    renderTitleOptions();
 
     $("commentSearch").value = "";
 
