@@ -1,0 +1,47 @@
+{
+    "id": "./",
+    "name": "TubeGrow - YouTube Creator Analytics",
+    "short_name": "TubeGrow",
+    "description": "Advanced YouTube video analytics, audience intelligence, SEO optimization and creator growth tools.",
+    "version": "3.0.0",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "display_override": [
+        "standalone",
+        "minimal-ui"
+    ],
+    "orientation": "any",
+    "background_color": "#0b1120",
+    "theme_color": "#7c3aed",
+    "lang": "en",
+    "dir": "ltr",
+    "categories": [
+        "productivity",
+        "business",
+        "utilities"
+    ],
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "./favicon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Video Analytics",
+            "short_name": "Analytics",
+            "description": "Analyze YouTube video performance",
+            "url": "./index.html"
+        },
+        {
+            "name": "SEO Analyzer",
+            "short_name": "SEO",
+            "description": "Analyze video metadata and SEO",
+            "url": "./index.html#seoAnalyzer"
+        }
+    ]
+}
