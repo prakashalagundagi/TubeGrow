@@ -1,39 +1,43 @@
 {
-  "name": "tubegrow-backend",
-  "version": "2.0.0",
-  "description": "TubeGrow YouTube creator analytics API with audience sentiment analysis, comment retrieval, caching and rate limiting.",
-  "type": "module",
-  "main": "server.js",
-  "private": true,
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "check": "node --check server.js",
-    "test": "node --test"
-  },
-  "engines": {
-    "node": "24.x"
-  },
-  "author": "Prakash Alagundagi",
-  "keywords": [
-    "youtube",
-    "youtube-data-api",
-    "youtube-analytics",
-    "sentiment-analysis",
-    "comment-analysis",
-    "creator-tools",
-    "audience-insights",
-    "nodejs",
-    "rest-api",
-    "tubegrow"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/prakashalagundagi/TubeGrow.git"
-  },
-  "bugs": {
-    "url": "https://github.com/prakashalagundagi/TubeGrow/issues"
-  },
-  "homepage": "https://prakashalagundagi.github.io/TubeGrow/",
-  "dependencies": {}
+    "name": "tubegrow-backend",
+    "version": "3.0.0",
+    "description": "Advanced YouTube analytics, SEO optimization, audience intelligence and creator growth API.",
+    "private": true,
+    "type": "module",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "node --watch server.js",
+        "check": "node --check server.js",
+        "test": "node --test server.test.js",
+        "test:watch": "node --test --watch server.test.js",
+        "test:coverage": "node --test --experimental-test-coverage server.test.js",
+        "validate": "npm run check && npm test"
+    },
+    "engines": {
+        "node": "24.x"
+    },
+    "author": "Prakash Alagundagi",
+    "keywords": [
+        "youtube",
+        "youtube-analytics",
+        "seo",
+        "creator-tools",
+        "audience-intelligence",
+        "sentiment-analysis",
+        "competitor-analysis",
+        "channel-analytics",
+        "nodejs",
+        "tubegrow"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/prakashalagundagi/TubeGrow.git"
+    },
+    "bugs": {
+        "url": "https://github.com/prakashalagundagi/TubeGrow/issues"
+    },
+    "homepage": "https://prakashalagundagi.github.io/TubeGrow/",
+    "dependencies": {},
+    "devDependencies": {}
 }
