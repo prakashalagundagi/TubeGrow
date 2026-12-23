@@ -1,4 +1,5 @@
 
+
 import http from "node:http";
 import fs from "node:fs";
 import { URL } from "node:url";
@@ -52,6 +53,13 @@ const ALLOWED_ORIGINS = new Set(
     .filter(Boolean)
 
 );
+
+// Accept requests from the dashboard hosted on this Render service too.
+if (process.env.RENDER_EXTERNAL_URL) {
+    ALLOWED_ORIGINS.add(new URL(process.env.RENDER_EXTERNAL_URL).origin);
+}
+
+const DASHBOARD = new URL("../frontend/index.html", import.meta.url);
 
 const CACHE_TTL = 10 * 60 * 1000;
 
@@ -130,7 +138,7 @@ function sendJson(req, res, status, payload, extra = {}) {
 
         "Referrer-Policy": "no-referrer",
 
-        "Vary": "Origin",
+        "Vary": res.getHeader("Vary") || "Origin",
 
         ...extra
 
@@ -1225,6 +1233,26 @@ const server = http.createServer(async (req, res) => {
 
             return sendJson(req, res, 204, null);
 
+        }
+
+        // Browsers request HTML at /. Preserve the JSON response for API clients.
+        if (pathname === "/") res.setHeader("Vary", "Origin, Accept");
+        const wantsDashboard = pathname === "/" &&
+            req.headers.accept?.toLowerCase().includes("text/html");
+        if (
+            (req.method === "GET" || req.method === "HEAD") &&
+            (wantsDashboard || pathname === "/index.html" || pathname === "/frontend/index.html")
+        ) {
+            const html = await fs.promises.readFile(DASHBOARD);
+            res.writeHead(200, {
+                "Content-Type": "text/html; charset=utf-8",
+                "Content-Length": html.length,
+                "Cache-Control": "no-cache",
+                "X-Content-Type-Options": "nosniff",
+                "X-Frame-Options": "DENY",
+                "Referrer-Policy": "no-referrer"
+            });
+            return res.end(req.method === "HEAD" ? undefined : html);
         }
 
         // ==================================
