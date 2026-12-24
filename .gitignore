@@ -5,7 +5,6 @@
 # Environment variables and API secrets
 .env
 .env.*
-!.env.example
 *.env
 !.env.example
 
@@ -31,7 +30,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Build and deployment files
+# Build and cache files
 dist/
 build/
 out/
@@ -97,7 +96,7 @@ venv/
 exports/
 downloads/
 
-# Preserve required configuration files
+# Always keep these project files
 !.env.example
 !package.json
 !package-lock.json
